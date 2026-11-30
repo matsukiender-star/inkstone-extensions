@@ -5483,7 +5483,7 @@
     {
       "id": "monoschinos",
       "name": "MonosChinos",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "medium": "anime",
       "website": "https://monoschinos.st",
       "iconUrl": "https://inkstone.web.app/monoschinos/icon.png",
@@ -5505,7 +5505,9 @@
         "ok.ru",
         "*.ok.ru",
         "yourupload.com",
-        "www.yourupload.com"
+        "www.yourupload.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com"
       ],
       "description": "Anime\n\nCatalog・4,000+\n\nRestrictions:\n・Cloudflare Checks",
       "capabilities": [
@@ -6502,7 +6504,7 @@
     {
       "id": "animejl",
       "name": "AnimeJL",
-      "version": "1.0.16",
+      "version": "1.0.17",
       "medium": "anime",
       "website": "https://www.anime-jl.net",
       "iconUrl": "https://inkstone.web.app/animejl/icon.png",
@@ -6576,7 +6578,11 @@
         "www.mp4upload.com",
         "mp4upload.com",
         "sendvid.com",
-        "*.sendvid.com"
+        "*.sendvid.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "uqload.net",
+        "*.uqload.net"
       ],
       "description": "Anime・Donghua・Hentai\n\nCatalog・2,000+\n\nRestrictions:\n・Rate Limit",
       "capabilities": [
@@ -7072,7 +7078,7 @@
     {
       "id": "katanime",
       "name": "Katanime",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "medium": "anime",
       "website": "https://katanime.net",
       "iconUrl": "https://inkstone.web.app/katanime/icon.png",
@@ -7101,7 +7107,9 @@
         "mp4upload.com",
         "www.mp4upload.com",
         "shannoncoldalready.com",
-        "ashleyhardat.com"
+        "ashleyhardat.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com"
       ],
       "description": "Anime\n\nCatalog・3,000+",
       "capabilities": [
@@ -7122,7 +7130,7 @@
     {
       "id": "latanime",
       "name": "Latanime",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "medium": "anime",
       "website": "https://latanime.org",
       "iconUrl": "https://inkstone.web.app/latanime/icon.png",
@@ -7138,7 +7146,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "606dc377b824552d23c7b7c3a4886e35ebfbed6c6855e690c1ba6d5b5beef0a5",
+      "sha256": "de82db96fc504fd054276c7681e9bf0253bcc9966adbf23a9fab5ade423dff0a",
       "category": "anime"
     },
     {
@@ -9395,9 +9403,9 @@
     {
       "id": "anicine",
       "name": "AniCine",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
-      "website": "https://anicine.sbs",
+      "website": "https://anicine.live",
       "iconUrl": "https://inkstone.web.app/anicine/icon.png",
       "description": "Western・Movies・TV・Anime",
       "capabilities": [
@@ -9410,7 +9418,7 @@
       ],
       "language": "multi",
       "contentRating": "mature",
-      "sha256": "13ca00dccf030b2cc50b093927bd26fa02161264a4cca127dcb8fc20313839e5",
+      "sha256": "2274281bfe020737143afdecba84b656dc60956c463c9ae6d0e8d1f4b4936fcd",
       "category": "movies"
     },
     {

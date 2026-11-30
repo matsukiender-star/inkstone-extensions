@@ -324,8 +324,10 @@ class Source {
       .filter((i, el) => $(el).find('.seriedetails').length > 0)
       .map((i, el) => {
         const mangaId = (/\/anime\/([^/?#]+)/.exec($(el).attr('href')) || [])[1];
-        const image = $(el).find('img.lozad').attr('data-src');
-        return mangaId && { mangaId, title: $(el).find('.seriedetails h3').text().trim(), image, medium: 'anime' };
+        const img = $(el).find('.serieimg img, img.lozad').first();
+        const image = img.attr('data-src') || img.attr('src') || undefined;
+        const title = $(el).find('.seriedetails h3, .seriedetails h2').first().text().trim();
+        return mangaId && title && { mangaId, title, image, medium: 'anime' };
       })
       .get()
       .filter(Boolean);
@@ -377,7 +379,7 @@ class Source {
     const episodes = $('a[href*="/ver/"]')
       .map((i, el) => {
         const id = (/\/ver\/([^/?#]+)/.exec($(el).attr('href')) || [])[1];
-        const number = parseFloat((/Capitulo\s+([\d.]+)/i.exec($(el).text()) || [])[1]);
+        const number = parseFloat((/Cap[ií]tulo\s+([\d.]+)/i.exec($(el).text()) || /-episodio-([\d.]+)$/.exec(id || '') || [])[1]);
         return id && { id, chapterId: id, name: `Episodio ${Number.isNaN(number) ? id : number}`, number: Number.isNaN(number) ? undefined : number };
       })
       .get()
