@@ -731,7 +731,7 @@
     {
       "id": "hadesnofansub",
       "name": "Hades no Fansub",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "medium": "comics",
       "website": "https://lectorhades.latamtoon.com",
       "iconUrl": "https://inkstone.web.app/hadesnofansub/icon.png",
@@ -750,13 +750,13 @@
       ],
       "language": "es",
       "contentRating": "adult",
-      "sha256": "619e8531422d7b1ba38b4fa078c0d3ecf27bd2d0cdd0f95c1b870c3b96ab8d79",
+      "sha256": "751d837738885a71506e91dff628e9879dd4173d2c09770f5b40a35c7d77a02c",
       "category": "scans"
     },
     {
       "id": "inventariooculto",
       "name": "Inventario Oculto",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "medium": "comics",
       "website": "https://inventariooculto.com",
       "iconUrl": "https://inkstone.web.app/inventariooculto/icon.png",
@@ -775,13 +775,13 @@
       ],
       "language": "es",
       "contentRating": "adult",
-      "sha256": "6393f930fc717c4445ca7fe6c5eb000163a2de9bd53cd952a6d772acb211c203",
+      "sha256": "1774cf0af8c51d06c5779e7b75f0d402d2ac3886026730049ebdb8e716a55d19",
       "category": "scans"
     },
     {
       "id": "kazokuden",
       "name": "Kazoku Den",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "comics",
       "website": "https://www.kazokuden.com",
       "iconUrl": "https://inkstone.web.app/kazokuden/icon.png",
@@ -800,7 +800,7 @@
       ],
       "language": "es",
       "contentRating": "mature",
-      "sha256": "de0048b4779a0577073d10c1983864728b851014821bb9c6e03cc269c31498b6",
+      "sha256": "9673cbe4a4bba3bb2a51325f7fc71d92497af7dc317adb67a0f26948c7b52f47",
       "category": "scans"
     },
     {
@@ -831,7 +831,7 @@
     {
       "id": "monopolyscan",
       "name": "Monopoly Scan",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "comics",
       "website": "https://monopolymanhua.com",
       "iconUrl": "https://inkstone.web.app/monopolyscan/icon.png",
@@ -850,7 +850,7 @@
       ],
       "language": "es",
       "contentRating": "safe",
-      "sha256": "62cc540a9fdd6eceef54bbab1058053fc94294e59095158d004fee32cd228a0b",
+      "sha256": "c0f8beb49ad24d270a6f0e67bd1541a2a4f58257cd01552f919eb729170ea97d",
       "category": "scans"
     },
     {
@@ -881,7 +881,7 @@
     {
       "id": "rakuentranslations",
       "name": "Rakuen Translations",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "comics",
       "website": "https://rakuentranslations.com",
       "iconUrl": "https://inkstone.web.app/rakuentranslations/icon.png",
@@ -900,13 +900,13 @@
       ],
       "language": "es",
       "contentRating": "mature",
-      "sha256": "252a6d1dcb4adde8a76d5c56ee084f3ee073ab2056f76a6b60b5570502a23f93",
+      "sha256": "bdeaab51813951c08050bcec7fbdf720d550e1e33059b2dcafb633c50dbd7fd2",
       "category": "scans"
     },
     {
       "id": "uchuujinprojects",
       "name": "Uchuujin Projects",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "comics",
       "website": "https://uchuujinmangas.com",
       "iconUrl": "https://inkstone.web.app/uchuujinprojects/icon.png",
@@ -925,13 +925,13 @@
       ],
       "language": "es",
       "contentRating": "mature",
-      "sha256": "9996bde2ae8585c17e52d720478034a15b20b16b9973515acf6a65297b0d04b9",
+      "sha256": "625e503c3a99842e0c157aeedec8eadd40c9efee931dde1c34b6ef92532b7e2d",
       "category": "scans"
     },
     {
       "id": "undertranslations",
       "name": "UnderTranslations",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "comics",
       "website": "https://undertranslations.com",
       "iconUrl": "https://inkstone.web.app/undertranslations/icon.png",
@@ -950,13 +950,13 @@
       ],
       "language": "es",
       "contentRating": "mature",
-      "sha256": "c5138b10a886318df68a78419ba9a55fe5e9a2d11945291db23dd8415142e66b",
+      "sha256": "fb13d2e2c90b94d621b26e3396265963dadea7751975c0fe5867cff26db1699f",
       "category": "scans"
     },
     {
       "id": "yurionline",
       "name": "Yuri-Online",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "comics",
       "website": "https://yuri-online.com",
       "iconUrl": "https://inkstone.web.app/yurionline/icon.png",
@@ -975,7 +975,7 @@
       ],
       "language": "es",
       "contentRating": "safe",
-      "sha256": "2fb96da77b3368ffc95f474de284c44ec0268b498b5472cf02b60069395edd0c",
+      "sha256": "ecc96b2bd29cc98b9530b1b2bf49b5568737dd001e015287195160a2397b04d8",
       "category": "general"
     },
     {
@@ -1181,7 +1181,7 @@
     {
       "id": "begatranslation",
       "name": "Bega Translation",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://begatranslation.com",
       "iconUrl": "https://inkstone.web.app/begatranslation/icon.png",
@@ -1200,7 +1200,7 @@
       ],
       "language": "es",
       "contentRating": "adult",
-      "sha256": "502bc8da0118c147e619e82f99a171a40f0f27758c36c8b0e0d90e01187a3d5e",
+      "sha256": "3af41ae6fd8a3e9942fdb8626d674945d627658beb8366c9dc92483ecda926e9",
       "category": "scans"
     },
     {
@@ -2095,7 +2095,7 @@
     {
       "id": "marmota",
       "name": "Marmota",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://marmota.me",
       "iconUrl": "https://inkstone.web.app/marmota/icon.png",
@@ -2116,7 +2116,7 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "2424c0de883d68aabce26099da2e666a7ff4b9116221a3ff1c7d015fa086e654",
+      "sha256": "b55ddc29ebe08c9266d2836d83dd503e5bfe71b9b6567420b07755ee729ce5ba",
       "category": "comics"
     },
     {
@@ -2170,7 +2170,7 @@
     {
       "id": "novelasligeras",
       "name": "NovelasLigeras",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "medium": "novel",
       "website": "https://novelasligeras.net",
       "iconUrl": "https://inkstone.web.app/novelasligeras/icon.png",
@@ -2189,7 +2189,7 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "8297b62269f283a93276fb871bbc700d27f4c343e76dd25a073e74691c912952",
+      "sha256": "1c5255d2b6fe1c0e50d6c2b0c96cc91ee1cdee9f9656b735804622deb496f5e4",
       "category": "lightnovels"
     },
     {
@@ -3305,14 +3305,15 @@
     {
       "id": "ritto",
       "name": "Ritto",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "medium": "comics",
       "website": "https://ritto.cc",
       "iconUrl": "https://inkstone.web.app/ritto/icon.png",
       "hosts": [
-        "ritto.cc"
+        "ritto.cc",
+        "data.somosrit.top"
       ],
-      "description": "Manga・Manhwa・Manhua\n\nCatalog・200+\n\nRestrictions:\n・Rate Limit",
+      "description": "Manga・Manhwa・Manhua\n\nCatalog・300+\n\nRestrictions:\n・Rate Limit",
       "capabilities": [
         "browse",
         "search",
@@ -3325,7 +3326,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "af934c2abba27aeb5fa9de62d8df73cafd0e78146ddbd194066cb95bd817f63f",
+      "sha256": "f9d33d7eba0be3e86717797605ddf98b741cb8a144d9151e7a361970153630ea",
       "category": "scans"
     },
     {
@@ -3577,7 +3578,7 @@
     {
       "id": "namicomi",
       "name": "NamiComi",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "medium": "comics",
       "website": "https://namicomi.com",
       "iconUrl": "https://inkstone.web.app/namicomi/icon.png",
@@ -3599,7 +3600,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "e66d6ff1e61c84bc91ffef50b5e85d0219b0fa7080a8b68ddd6f80b3baf87c56",
+      "sha256": "4272a1d74723d158e52a93e4184b5dd5a3d6a1c86a6770db944bec595318a4a2",
       "category": "general"
     },
     {
@@ -3794,11 +3795,14 @@
     {
       "id": "megabanana",
       "name": "MegaBanana",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "medium": "comics",
       "website": "https://megabanana.mx",
       "iconUrl": "https://inkstone.web.app/megabanana/icon.png",
-      "description": "Cómics en español (Marvel, DC, Dark Horse, Image, IDW, Independientes)",
+      "hosts": [
+        "megabanana.mx"
+      ],
+      "description": "Comics・Superheroes\n\nCatalog・100+\n\nRestrictions:\n・Rate Limit",
       "capabilities": [
         "browse",
         "search",
@@ -3808,13 +3812,10 @@
         "reader"
       ],
       "language": "es",
-      "contentRating": "safe",
-      "file": "comics/megabanana/index.js",
-      "sha256": "26df74924815ee3fa736b737f69d7f43badf5ae14602996c345584b99c66309e",
-      "hosts": [
-        "megabanana.mx",
-        "*.megabanana.mx"
-      ],
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "d24dad62d7b9d6ddbdfca6847e263aad8e8599d2245f8892cbc0f8c9fbccfd63",
       "category": "comics"
     },
     {
@@ -3978,7 +3979,8 @@
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
       "file": "comics/manhuaonline/index.js",
-      "sha256": "ae90314a606099b48b88612b3e33fb92f2b5a54f70e65326d8b3848f2d92233e"
+      "sha256": "ae90314a606099b48b88612b3e33fb92f2b5a54f70e65326d8b3848f2d92233e",
+      "category": "general"
     },
     {
       "id": "lhentai",
@@ -4007,7 +4009,8 @@
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
       "file": "comics/lhentai/index.js",
-      "sha256": "5406502da0d1c4162e148ba0de0c771792768ac75703e61310bb5797674b6e5f"
+      "sha256": "5406502da0d1c4162e148ba0de0c771792768ac75703e61310bb5797674b6e5f",
+      "category": "adult"
     }
   ]
 }

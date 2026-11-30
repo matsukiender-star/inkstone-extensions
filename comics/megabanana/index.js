@@ -24,6 +24,8 @@ const GENRES = [
   { id: 'manga', label: 'Manga' },
 ];
 
+const MATURE = /\b(?:crossed|neonomicon|providence|the boys|preacher|predicador|transmetropolitan|wolverine max|vampirella|sin city|sandman|the darkness|watchmen|v de vendetta|witchblade|lady death)\b|\bhappy!/i;
+
 function cleanText(text) {
   return String(text || '').replace(/\s+/g, ' ').trim();
 }
@@ -85,37 +87,45 @@ class Source {
     const perPage = 30;
 
     const category = tags.length > 0 ? tags[0] : (query ? 'comics' : feed.category);
-    const params = [`page=${page}`, `per_page=${perPage}`, `category=${encodeURIComponent(category)}`];
-    if (query) params.push(`search=${encodeURIComponent(query)}`);
-    else if (feed.random && tags.length === 0) params.push('random=true');
-
-    const json = await this.requestJSON(`${API_BASE}/catalog?${params.join('&')}`);
-    const items = Array.isArray(json && json.items) ? json.items : [];
     const results = [];
     const seen = new Set();
+    let at = page;
+    let totalPages = 1;
+    for (let fetched = 0; ; fetched++) {
+      const params = [`page=${at}`, `per_page=${perPage}`, `category=${encodeURIComponent(category)}`];
+      if (query) params.push(`search=${encodeURIComponent(query)}`);
+      else if (feed.random && tags.length === 0) params.push('random=true');
 
-    items.forEach((it) => {
-      if (!it || !it.id || it.readerReady === false) return;
-      const mangaId = String(it.id);
-      if (seen.has(mangaId)) return;
-      const title = cleanComicTitle(it.title);
-      const image = absolute(it.thumbnail);
-      if (!title || !image) return;
-      seen.add(mangaId);
-      results.push({
-        mangaId,
-        title,
-        image,
-        referer: SITE_BASE + '/',
-        summary: cleanText(it.excerpt) || undefined,
-        webURL: absolute(it.url || `/?p=${mangaId}`),
-        medium: 'comics',
+      const json = await this.requestJSON(`${API_BASE}/catalog?${params.join('&')}`);
+      const items = Array.isArray(json && json.items) ? json.items : [];
+
+      items.forEach((it) => {
+        if (!it || !it.id || it.readerReady === false) return;
+        const mangaId = String(it.id);
+        if (seen.has(mangaId)) return;
+        const title = cleanComicTitle(it.title);
+        const image = absolute(it.thumbnail);
+        if (!title || !image) return;
+        seen.add(mangaId);
+        results.push({
+          mangaId,
+          title,
+          image,
+          referer: SITE_BASE + '/',
+          summary: cleanText(it.excerpt) || undefined,
+          webURL: absolute(it.url || `/?p=${mangaId}`),
+          medium: 'comics',
+          ageRating: MATURE.test(title) ? 16 : 0,
+        });
       });
-    });
 
-    const totalPages = Number(json && json.pages) || 1;
-    const hasNext = page < totalPages && results.length > 0 && !feed.random;
-    return { results, metadata: hasNext ? { page: page + 1 } : undefined };
+      totalPages = Number(json && json.pages) || 1;
+      if (feed.random || results.length >= 10 || at >= totalPages || fetched >= 9) break;
+      at += 1;
+    }
+
+    const hasNext = at < totalPages && !feed.random;
+    return { results, metadata: hasNext ? { page: at + 1 } : undefined };
   }
 
   async loadReader(mangaId, chapterNum) {
@@ -158,6 +168,7 @@ class Source {
         tags,
         webURL: absolute((post && post.link) || `/?p=${mangaId}`),
         medium: 'comics',
+        ageRating: MATURE.test(title) ? 16 : 0,
       },
     };
   }
