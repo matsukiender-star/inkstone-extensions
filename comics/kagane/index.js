@@ -124,7 +124,7 @@ function readerScript(bookId) {
           if (!res.ok) return null;
           return res.clone().json().then(function (json) {
             var pages = pagesFrom(json);
-            if (pages) finish(function () { __reportResult({ pages: pages, origin: location.origin }); });
+            if (pages) finish(function () { __reportResult({ pages: pages, origin: location.origin, agent: navigator.userAgent }); });
           });
         }).catch(function () {});
       }
@@ -290,7 +290,9 @@ class Source {
     const pages = Array.isArray(value) ? value : (value && Array.isArray(value.pages) ? value.pages : []);
     if (pages.length === 0) throw new Error('Kagane returned no pages for this chapter');
     const origin = (value && !Array.isArray(value) && value.origin) || siteBase();
-    return { id: chapterId, mangaId, pages, headers: { Origin: origin, Referer: `${origin}/` } };
+    const agent = value && !Array.isArray(value) && value.agent;
+    const headers = agent ? { Origin: origin, Referer: `${origin}/`, 'User-Agent': agent } : { Origin: origin, Referer: `${origin}/` };
+    return { id: chapterId, mangaId, pages, headers };
   }
 
   async _seriesData(mangaId) {

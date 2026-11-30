@@ -2014,7 +2014,7 @@
     {
       "id": "kagane",
       "name": "Kagane",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "medium": "comics",
       "website": "https://kagane.org",
       "iconUrl": "https://inkstone.web.app/kagane/icon.png",
@@ -2322,7 +2322,7 @@
       ],
       "language": "multi",
       "contentRating": "safe",
-      "sha256": "a5f86e9f259cbe347f3d3be03db6f7059a4ef1e9c511746e7fb37aee1d79ff8c",
+      "sha256": "c818cd9fe9297d507af3cdc2af1522ce8a771cfcbcd9004501be14980063ae04",
       "category": "general"
     },
     {
