@@ -4,12 +4,9 @@ const CONFIG = {
   "archivePath": "/series/",
   "referer": true,
   "imageHeaders": false,
-  "genres": "checkbox",
   "feeds": [
     { "id": "popular", "name": "Popular" },
-    { "id": "update", "name": "Latest Updates" },
-    { "id": "latest", "name": "Newly Added" },
-    { "id": "title", "name": "A-Z" }
+    { "id": "update", "name": "Latest Updates" }
   ]
 };
 const SITE_BASE = CONFIG.origin;
@@ -87,7 +84,7 @@ function absolute(url) {
 function coverFrom($img) {
   if (!$img || $img.length === 0) return '';
   const direct = $img.attr('data-src') || $img.attr('data-lazy-src') || $img.attr('src') || '';
-  return absolute(direct);
+  return /\/noimg\d*px\./i.test(direct) ? '' : absolute(direct);
 }
 
 function idFromHref(href) {
@@ -116,13 +113,17 @@ function parseGrid($) {
     results.push({
       mangaId,
       title,
-      image: coverFrom(card.find('img').first()),
+      image: coverFrom(card.find('img').first()) || undefined,
       referer: SITE_BASE + '/',
       medium: 'comics',
       webURL: detailUrlOf(mangaId),
     });
   });
   return results;
+}
+
+function folded(text) {
+  return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 function hasNext($) {
@@ -139,45 +140,19 @@ class Source {
     return CONFIG.feeds.map((f) => ({ id: f.id, name: f.name }));
   }
 
-  async getSearchTags() {
-    try {
-      const html = await this.requestHTML(`${SITE_BASE}${CONFIG.archivePath}`);
-      const $ = cheerio.load(html);
-      const groups = new Map();
-      const labels = {};
-      $('label[for]').each((_, el) => {
-        labels[$(el).attr('for')] = cleanText($(el).text());
-      });
-      $('input[name="genre[]"]').each((_, el) => {
-        const id = ($(el).attr('value') || '').trim();
-        const label = labels[$(el).attr('id')] || cleanText($(el).parent().text());
-        if (!id || !label) return;
-        const key = label.toLowerCase();
-        const group = groups.get(key) || { label, ids: [] };
-        if (group.ids.indexOf(id) < 0) group.ids.push(id);
-        groups.set(key, group);
-      });
-      return [...groups.values()].map((g) => ({ id: g.ids.join(','), label: g.label }));
-    } catch (e) {
-      return [];
-    }
-  }
 
   async getSearchResults(request, metadata) {
     if (request && request.medium && request.medium !== 'comics') return { results: [] };
     const query = ((request && request.title) || '').trim();
-    const tags = ((request && request.includedTags) || []).filter((t) => t && t.id);
     const feed = (request && request.feed) || CONFIG.feeds[0].id;
     const page = (metadata && metadata.page) || 1;
 
-    let url;
     if (query) {
-      url = `${SITE_BASE}/page/${page}/?s=${encodeURIComponent(query)}`;
-    } else {
-      let qs = `page=${page}&order=${encodeURIComponent(feed)}`;
-      tags.forEach((t) => String(t.id).split(',').forEach((id) => (qs += `&genre[]=${encodeURIComponent(id)}`)));
-      url = `${SITE_BASE}${CONFIG.archivePath}?${qs}`;
+      const words = folded(query).split(/\s+/).filter(Boolean);
+      const results = (await this.catalog()).filter((t) => words.every((w) => folded(t.title).includes(w)));
+      return { results: page === 1 ? results : [], metadata: undefined };
     }
+    const url = `${SITE_BASE}${CONFIG.archivePath}?page=${page}&order=${encodeURIComponent(feed)}`;
 
     let html;
     try {
@@ -189,6 +164,19 @@ class Source {
     const $ = cheerio.load(html);
     const results = parseGrid($);
     return { results, metadata: results.length > 0 && hasNext($) ? { page: page + 1 } : undefined };
+  }
+
+  async catalog() {
+    if (this.everything && Date.now() - this.everything.at < 300000) return this.everything.list;
+    const list = [];
+    const seen = new Set();
+    for (let page = 1; page <= 20; page++) {
+      const $ = cheerio.load(await this.requestHTML(`${SITE_BASE}${CONFIG.archivePath}?page=${page}&order=update`));
+      for (const t of parseGrid($)) if (!seen.has(t.mangaId)) seen.add(t.mangaId) && list.push(t);
+      if (!hasNext($)) break;
+    }
+    this.everything = { at: Date.now(), list };
+    return list;
   }
 
   async titleHtml(mangaId) {
