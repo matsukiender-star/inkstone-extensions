@@ -111,7 +111,7 @@ function readerScript(bookId) {
     if (!json || !json.access_token || !Array.isArray(list) || list.length === 0) return null;
     var base = String(json.cache_url || 'https://kstatic.to').replace(/\\/+$/, '');
     return list.slice().sort(function (a, b) { return a.page_no - b.page_no; }).map(function (p) {
-      return base + '/api/v2/books/page/' + encodeURIComponent(BOOK) + '/' + p.page_id + '.' + (p.ext || 'jxl') + '?token=' + json.access_token;
+      return base + '/api/v2/books/page/original/' + encodeURIComponent(BOOK) + '/' + p.page_id + '.' + (p.ext || 'jxl') + '?token=' + json.access_token;
     });
   }
   var realFetch = window.fetch;
