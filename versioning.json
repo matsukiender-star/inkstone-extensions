@@ -7077,7 +7077,7 @@
     {
       "id": "latanime",
       "name": "Latanime",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "medium": "anime",
       "website": "https://latanime.org",
       "iconUrl": "https://inkstone.web.app/latanime/icon.png",
@@ -7093,7 +7093,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "606dc377b824552d23c7b7c3a4886e35ebfbed6c6855e690c1ba6d5b5beef0a5"
+      "sha256": "de82db96fc504fd054276c7681e9bf0253bcc9966adbf23a9fab5ade423dff0a"
     },
     {
       "id": "leercapitulo",
