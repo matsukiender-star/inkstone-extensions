@@ -9318,9 +9318,9 @@
     {
       "id": "anicine",
       "name": "AniCine",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
-      "website": "https://anicine.sbs",
+      "website": "https://anicine.live",
       "iconUrl": "https://inkstone.web.app/anicine/icon.png",
       "description": "Western・Movies・TV・Anime",
       "capabilities": [
@@ -9333,7 +9333,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "13ca00dccf030b2cc50b093927bd26fa02161264a4cca127dcb8fc20313839e5"
+      "sha256": "2274281bfe020737143afdecba84b656dc60956c463c9ae6d0e8d1f4b4936fcd"
     },
     {
       "id": "animesuge",
