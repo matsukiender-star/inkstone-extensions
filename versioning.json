@@ -8012,7 +8012,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "sha256": "e8520afba524650840c983354894bba9e97faece93da2953ca0ff4e80617aed2",
       "category": "dramas"
@@ -8721,7 +8721,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "sha256": "66620c9539274fe4f3d387be0b0a0e7eb0ef08264fdca360d1cb9e5348b54c30",
       "category": "dramas"
@@ -8931,7 +8931,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "hostsNote": "hosts left OUT on purpose (empty means no limit): the stream hosts rotate and differ per server (gzip.rousav.tech, stream.vidbolt.xyz, proxy.vidbolt.xyz, dash-hls-bridge.johndoesdmc.workers.dev, v.vidozen.xyz, sandyowl17.boats). The code itself requests only kissbae.com, vidozen.xyz and vidbolt.pro. The test script warns 'no hosts list'.",
       "sha256": "94a88601d741c446ee2203bf372b4463e02be3d0694abbbe8255b90b028cf9f0",
@@ -9416,7 +9416,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "sha256": "2274281bfe020737143afdecba84b656dc60956c463c9ae6d0e8d1f4b4936fcd",
       "category": "movies"
@@ -9507,7 +9507,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "sha256": "49119d648506aa96e76b2c59c568d3802b26c99c6f18d4767cf7a944a811d7d6",
       "category": "movies"
@@ -9556,7 +9556,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "sha256": "0147283f82419b4e412c66a70554a593dc2e39d681baf66c37d3b3015f4d777f",
       "category": "movies"
@@ -9661,7 +9661,7 @@
         "chapters",
         "videos"
       ],
-      "language": "multi",
+      "language": "en",
       "contentRating": "mature",
       "sha256": "4d378d8851782844e7536328401948f8cecb8d5562c8c9ec92bdf8772848c027",
       "category": "movies"
