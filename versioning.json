@@ -4023,7 +4023,7 @@
     {
       "id": "animacerieslatino",
       "name": "Animaceries Latino",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://veramericandadlatino.blogspot.com",
       "iconUrl": "https://veramericandadlatino.blogspot.com/favicon.ico",
@@ -4060,7 +4060,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "ac0832cb7a751301c3679403fb31f01ec428e112b545e59730d74c756db0bfce",
+      "sha256": "277c3b3e7604c32e37aaf304c902e83c7196e61499a7cd82f6df1976d690aa49",
       "category": "movies"
     }
   ]

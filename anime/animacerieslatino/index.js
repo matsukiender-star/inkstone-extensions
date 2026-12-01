@@ -122,7 +122,8 @@ class Source {
     const series = seriesOf(mangaId);
     const html = await this.get(`${series.blog}${chapterId}`);
     const listed = /var\s+urls\s*=\s*(\[[^\]]*\])/.exec(html);
-    const urls = listed ? JSON.parse(listed[1]) : (html.match(/<iframe[^>]+src="(https?:\/\/[^"]+)"/g) || []).map((m) => /src="([^"]+)"/.exec(m)[1]);
+    const all = listed ? JSON.parse(listed[1]) : (html.match(/<iframe[^>]+src="(https?:\/\/[^"]+)"/g) || []).map((m) => /src="([^"]+)"/.exec(m)[1]);
+    const urls = all.filter((url) => !/^https?:\/\/(www\.)?mega\.nz\//.test(url));
     const found = await Promise.all(urls.map((url) => this.extract(url).catch(() => null)));
     const videos = found.filter((v) => v && /^https?:\/\//.test(v.url));
     if (videos.length) return videos;
