@@ -93,14 +93,15 @@ class Source {
     const tags = (request && request.includedTags) || [];
     const page = (metadata && metadata.page) || 1;
     let url;
+    const order = ['latest', 'trending', 'rating', 'alphabet'].includes(request && request.feed) ? request.feed : 'latest';
+    const base = page > 1 ? `${SITE}/page/${page}/` : `${SITE}/`;
     if (query) {
-      url = page > 1 ? `${SITE}/page/${page}/?s=${encodeURIComponent(query)}&post_type=wp-manga` : `${SITE}/?s=${encodeURIComponent(query)}&post_type=wp-manga`;
+      url = `${base}?s=${encodeURIComponent(query)}&post_type=wp-manga`;
     } else if (tags.length) {
       const genre = encodeURIComponent(tags[0].id);
-      url = page > 1 ? `${SITE}/manga-genre/${genre}/page/${page}/` : `${SITE}/manga-genre/${genre}/`;
+      url = `${base}?s=&post_type=wp-manga&genre[]=${genre}&m_orderby=${order}`;
     } else {
-      const order = ['latest', 'trending', 'rating', 'alphabet'].includes(request && request.feed) ? request.feed : 'latest';
-      url = page > 1 ? `${SITE}/manga/page/${page}/?m_orderby=${order}` : `${SITE}/manga/?m_orderby=${order}`;
+      url = `${base}?s=&post_type=wp-manga&m_orderby=${order}`;
     }
     const $ = cheerio.load(await this.get(url));
     const results = [];
