@@ -15681,7 +15681,7 @@
     {
       "id": "barmanga",
       "name": "BarManga",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "description": "BarManga — Manga, manhwa y manhua en español",
       "website": "https://archiviumbar.com",
@@ -15698,7 +15698,7 @@
         "genres",
         "reader"
       ],
-      "sha256": "d8bcb262d60203ba2bfb7d337fd3da4c30eeb158676016b04071661a1c41c45c",
+      "sha256": "bb52f36a9135dafb8876feac46eefa5a90889a7733a8395d0e47d9f62d426aee",
       "category": "general"
     }
   ]
