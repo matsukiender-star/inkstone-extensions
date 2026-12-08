@@ -536,13 +536,18 @@ class Source {
     const isDood = /(^|\.)(dood\w*\.|ds2play\.|ds2video\.|d000\w*\.|playmogo\.)/.test(host);
     const isVidoza = /(^|\.)vidoza\./.test(host);
     const isGood = /(^|\.)goodstream\./.test(host);
-    if (!(isVoe || isHlsHost || isTape || isUqload || isMp4 || isMixDrop || isOk || isYour || isDood || isVidoza || isGood)) return null;
+    const isLulu = /(^|\.)lulu/.test(host);
+    if (!(isVoe || isLulu || isHlsHost || isTape || isUqload || isMp4 || isMixDrop || isOk || isYour || isDood || isVidoza || isGood)) return null;
     let html = await this.get(cleanUrl);
     if (isVoe) {
       const redirect = /window\.location\.href\s*=\s*'([^']+)'/.exec(html);
       if (redirect) html = await this.get(redirect[1]);
       const json = /<script type="application\/json">([\s\S]*?)<\/script>/.exec(html);
       return json ? { url: voeSource(JSON.parse(json[1])[0]), quality: 'VOE', server: 'VOE' } : null;
+    }
+    if (isLulu) {
+      const file = /file:\s*"([^"]+)"/.exec(html) || /file:\s*"([^"]+)"/.exec(unpack(html));
+      return file ? { url: file[1], quality: 'Lulu', server: 'Lulu', headers: { Referer: origin } } : null;
     }
     if (isHlsHost) {
       const code = unpack(html) || html;
@@ -558,12 +563,7 @@ class Source {
     }
     if (isTape) {
       const address = streamtapeAddress(html);
-      if (address) return { url: address, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } };
-      const part = /document\.getElementById\('(?:norobot|robot)link'\)\.innerHTML\s*=\s*'([^']+)'\s*\+\s*\('([^']+)'\)\.substring\((\d+)\)/.exec(html);
-      if (part) return { url: `https:${part[1]}${part[2].substring(+part[3])}`, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } };
-      const link = /getElementById\('(?:no)?robotlink'\)\.innerHTML\s*=\s*'[^']*'\s*\+\s*\('([^']+)'\)/.exec(html);
-      const query = link && link[1].split('?')[1];
-      return query ? { url: `https://${host}/get_video?${query}&stream=1`, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } } : null;
+      return address ? { url: address, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } } : null;
     }
     if (isUqload) {
       const code = unpack(html) || html;
@@ -571,7 +571,7 @@ class Source {
       return src ? { url: src[1], quality: 'Uqload', server: 'Uqload', headers: { Referer: origin } } : null;
     }
     if (isMp4) {
-      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html);
+      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html) || /<video[^>]*\ssrc="(https?:[^"]+\.mp4[^"]*)"/.exec(html);
       return src ? { url: src[1], quality: 'Mp4Upload', server: 'Mp4Upload', headers: { Referer: origin } } : null;
     }
     if (isMixDrop) {

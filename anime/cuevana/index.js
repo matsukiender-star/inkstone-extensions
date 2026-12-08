@@ -10,6 +10,8 @@ const GENRES = [
   ['fantasia', 'Fantasía'], ['misterio', 'Misterio'], ['romance', 'Romance'], ['suspense', 'Suspenso'], ['terror', 'Terror'],
 ];
 
+const PAGE_ONLY = /^(streamwish|dood)/;
+
 const SERVERS = [
   ['vidara', 'Vidara'],
   ['vidhide', 'VidHide'],
@@ -146,6 +148,16 @@ function pageOf(mangaId) {
   return { kind, url: `${SITE}/${kind === 'serie' ? 'ver-serie' : 'ver-pelicula'}/${encodeURIComponent(slug)}` };
 }
 
+function streamtapeAddress(html) {
+  const pattern = /getElementById\('robotlink'\)\.innerHTML\s*=\s*(['"])([^'"]*)\1\s*\+\s*(?:''\s*\+\s*)?\(\s*(['"])([^'"]+)\3\s*\)((?:\.substring\(\d+\))+)/g;
+  let tape = null;
+  let found;
+  while ((found = pattern.exec(html))) tape = found;
+  if (!tape) return '';
+  const cut = (tape[5].match(/\d+/g) || []).reduce((sum, n) => sum + Number(n), 0);
+  return (tape[2] + tape[4].slice(cut)).replace(/^\/\//, 'https://');
+}
+
 class Source {
   constructor() {
     this.requests = App.createRequestManager({ rateLimit: { requestsPerSecond: 4 } });
@@ -232,7 +244,7 @@ class Source {
       .filter((player) => (player.cyberlocker || '').toLowerCase().startsWith(server) && player.result)
       .map((player) => ({ server, url: player.result, quality: `${name} ${label} (${audio})` }))));
     const [found, subtitles] = await Promise.all([
-      Promise.all(players.map((player) => this.extract(player).catch(() => null))),
+      Promise.all(players.map((player) => (PAGE_ONLY.test(player.server) ? null : this.extract(player).catch(() => null)))),
       this.subtitlesOf(kind === 'pelicula' ? 'movie' : 'tv', tmdb, season, episode).catch(() => []),
     ]);
     const videos = found.filter((video) => video && /^https?:\/\//.test(video.url)).map((video) => withSubtitles({ ...video, headers: BROWSER }, subtitles));
@@ -275,8 +287,8 @@ class Source {
       return { url: stream.startsWith('/') ? `https://${host}${stream}` : stream, quality: player.quality, headers: { ...BROWSER, Referer: origin } };
     }
     if (/streamtape|stp|stape|shavetape/.test(hint)) {
-      const part = /document\.getElementById\('(?:norobot|robot)link'\)\.innerHTML\s*=\s*'([^']+)'\s*\+\s*\('([^']+)'\)\.substring\((\d+)\)/.exec(html);
-      return part ? { url: `https:${part[1]}${part[2].substring(+part[3])}`, quality: player.quality, server: 'StreamTape', headers: { ...BROWSER, Referer: origin } } : null;
+      const part = streamtapeAddress(html);
+      return part ? { url: part, type: 'mp4', quality: player.quality, server: 'StreamTape', headers: { ...BROWSER, Referer: origin } } : null;
     }
     if (/uqload/.test(hint)) {
       const code = unpack(html) || html;

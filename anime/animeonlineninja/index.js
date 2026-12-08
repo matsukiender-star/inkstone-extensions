@@ -2,7 +2,7 @@ const SITE = 'https://veranime.ninja';
 
 const BROWSER = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', 'Accept-Language': 'es' };
 
-const SERVERS = ['VidHide', 'StreamWish', 'Filemoon', 'VOE', 'MixDrop', 'Uqload', 'WolfStream', 'Mp4Upload', 'StreamTape', 'DoodStream'];
+const SERVERS = ['VidHide', 'StreamWish', 'Filemoon', 'VOE', 'Zilla', 'YourUpload', 'MixDrop', 'Uqload', 'WolfStream', 'Mp4Upload', 'StreamTape', 'DoodStream'];
 
 const VOE_MARKERS = ['@$', '^^', '~@', '%?', '*~', '!!', '#&'];
 
@@ -76,6 +76,23 @@ function rot13(text) {
     const base = ch <= 'Z' ? 65 : 97;
     return String.fromCharCode(((ch.charCodeAt(0) - base + 13) % 26) + base);
   });
+}
+
+function binaryFromBase64(text) {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const clean = String(text).replace(/[^A-Za-z0-9+/]/g, '');
+  let out = '';
+  let bits = 0;
+  let value = 0;
+  for (const ch of clean) {
+    value = (value << 6) | abc.indexOf(ch);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out += String.fromCharCode((value >> bits) & 255);
+    }
+  }
+  return out;
 }
 
 function voeSource(payload) {
@@ -562,7 +579,7 @@ class Source {
             if (!u) return '';
             if (/^https?:\/\//i.test(u)) return u;
             if (!pk) return '';
-            const bin = atob(u);
+            const bin = binaryFromBase64(u);
             let out = '';
             for (let i = 0; i < bin.length; i++) out += String.fromCharCode(bin.charCodeAt(i) ^ pk.charCodeAt(i % pk.length));
             return out;
@@ -611,7 +628,9 @@ class Source {
     const isMp4 = /mp4upload/.test(lower);
     const isTape = /streamtape|stp|stape|shavetape/.test(lower);
     const isDood = /dood|ds2play|ds2video|d000|playmogo/.test(lower);
-    if (!(isVidHide || isStreamWish || isFilemoon || isVoe || isMixDrop || isUqload || isWolf || isMp4 || isTape || isDood)) return null;
+    if (/zilla-networks/.test(host)) return { url: cleanUrl, server: 'Zilla', lang, type: 'hls', headers: { Referer: `${SITE}/` } };
+    const isYourUpload = /yourupload/.test(lower);
+    if (!(isYourUpload || isVidHide || isStreamWish || isFilemoon || isVoe || isMixDrop || isUqload || isWolf || isMp4 || isTape || isDood)) return null;
     let html = await this.get(cleanUrl, { Referer: `${SITE}/` });
     if (isVidHide || isStreamWish) {
       const code = unpack(html) || html;
@@ -643,8 +662,12 @@ class Source {
       const file = /\{file\s*:\s*"(https?:[^"]+)"/.exec(html);
       return { url: file[1], server: 'WolfStream', lang, headers: { Referer: origin } };
     }
+    if (isYourUpload) {
+      const file = /file\s*:\s*'(https?:[^']+\.mp4[^']*)'/.exec(html);
+      return { url: file[1], server: 'YourUpload', lang, headers: { Referer: origin } };
+    }
     if (/mp4upload/.test(lower)) {
-      const src = /src:\s*"([^"]+\.mp4)"/.exec(html);
+      const src = /src:\s*"([^"]+\.mp4)"/.exec(html) || /<video[^>]*\ssrc="(https?:[^"]+\.mp4[^"]*)"/.exec(html);
       return { url: src[1], server: 'Mp4Upload', lang, headers: { Referer: origin } };
     }
     if (/streamtape|stp|stape|shavetape/.test(lower)) {

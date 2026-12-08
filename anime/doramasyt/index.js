@@ -537,7 +537,7 @@ class Source {
       return { url: file[1], quality: 'YourUpload', headers: { Referer: origin } };
     }
     if (/(^|\.)mp4upload\.com$/.test(host)) {
-      const src = /src:\s*"([^"]+\.mp4)"/.exec(html);
+      const src = /src:\s*"([^"]+\.mp4)"/.exec(html) || /<video[^>]*\ssrc="(https?:[^"]+\.mp4[^"]*)"/.exec(html);
       return { url: src[1], quality: 'Mp4Upload', headers: { Referer: origin } };
     }
     if (/(^|\.)streamtape\.com$/.test(host)) {
@@ -591,8 +591,8 @@ class Source {
       return { url: stream.startsWith('/') ? `https://${host}${stream}` : stream, quality: tag(label), server: label, headers: { Referer: origin } };
     }
     if (isTape) {
-      const part = /document\.getElementById\('(?:norobot|robot)link'\)\.innerHTML\s*=\s*'([^']+)'\s*\+\s*\('([^']+)'\)\.substring\((\d+)\)/.exec(html);
-      return part ? { url: `https:${part[1]}${part[2].substring(+part[3])}`, type: 'mp4', quality: tag('StreamTape'), server: 'StreamTape', headers: { Referer: origin } } : null;
+      const part = streamtapeAddress(html);
+      return part ? { url: part, type: 'mp4', quality: tag('StreamTape'), server: 'StreamTape', headers: { Referer: origin } } : null;
     }
     if (isUqload) {
       const code = (typeof unpack === 'function' ? unpack(html) : '') || html;
@@ -600,7 +600,7 @@ class Source {
       return src ? { url: src[1], quality: tag('Uqload'), server: 'Uqload', headers: { Referer: origin } } : null;
     }
     if (isMp4) {
-      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html);
+      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html) || /<video[^>]*\ssrc="(https?:[^"]+\.mp4[^"]*)"/.exec(html);
       return src ? { url: src[1], quality: tag('Mp4Upload'), server: 'Mp4Upload', headers: { Referer: origin } } : null;
     }
     if (isMixDrop) {
