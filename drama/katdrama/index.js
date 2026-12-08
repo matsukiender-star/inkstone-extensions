@@ -3,6 +3,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const PLAYER = 'https://vidly.pro';
 const SEAL_KEY = 'vY7#qL2!mZ9@wK4$';
 const ORIGINAL_AUDIO = ['original', 'korean', 'chinese', 'mandarin', 'cantonese', 'japanese', 'thai'];
+const FOREIGN_ORIGINAL = ['korean', 'chinese', 'mandarin', 'cantonese', 'japanese', 'thai'];
 const SERVER_LIMIT_MS = 12000;
 
 const FEEDS = [
@@ -236,7 +237,8 @@ function videoOf(st, server) {
     const english = ordered.some((t) => t.language === 'en');
     parts.push(ordered.length <= 3 ? 'Softsub: ' + ordered.map((t) => t.label).join(', ') : english ? `Softsub: English and ${ordered.length - 1} more` : `Softsub: ${ordered.length} languages`);
   }
-  const video = { url: st.url, quality: parts.join(', ') || 'Auto', type: 'hls', server, headers: { Referer: `${PLAYER}/`, Origin: PLAYER } };
+  const isFile = /\.mp4(?:[?#]|$)/i.test(String(st.url || ''));
+  const video = { url: st.url, quality: parts.join(', ') || 'Auto', type: isFile ? 'mp4' : 'hls', server, headers: { Referer: `${PLAYER}/`, Origin: PLAYER } };
   if (ordered.length) video.subtitles = ordered;
   return video;
 }
@@ -435,11 +437,18 @@ class Source {
     answers.forEach((a) => {
       if (a.list && a.list.length) groups.push({ list: a.list.map((st, i) => ({ st, i, server: label(a.x.id, a.x.label) })) });
     });
-    const out = [];
+    const ordered = [];
     groups.forEach((g) => {
       g.list.sort((x, y) => audioRank(x.st) - audioRank(y.st) || heightOf(y.st) - heightOf(x.st) || x.i - y.i);
-      g.list.forEach((e) => out.push(videoOf(e.st, e.server)));
+      g.list.forEach((e) => ordered.push(e));
     });
+    const foreign = (st) => FOREIGN_ORIGINAL.indexOf(clean(st.language).toLowerCase()) >= 0;
+    const hasSubs = (st) => Array.isArray(st.subtitles) && st.subtitles.some((t) => t && /^https?:\/\//.test(String(t.url || '')));
+    const tier = (st) => (foreign(st) ? (hasSubs(st) ? 0 : 2) : 1);
+    const out = ordered
+      .map((e, n) => ({ e, n }))
+      .sort((x, y) => tier(x.e.st) - tier(y.e.st) || x.n - y.n)
+      .map((x) => videoOf(x.e.st, x.e.server));
     if (!out.length) {
       const challenged = answers.find((a) => a.error && a.error.kind === 'challenge');
       if (challenged) throw challenged.error;
@@ -492,3 +501,51 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /^https?:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)\//.test(u),
+      low: (u, kind) => {
+        const have = /\/t\/p\/w(\d+)\//.exec(u);
+        const want = kind === 'backdrop' ? 780 : 185;
+        return have && Number(have[1]) <= want ? u : u.replace(/\/t\/p\/(w\d+|original)\//, '/t/p/w' + want + '/');
+      },
+      high: (u, kind) => {
+        if (/\/t\/p\/original\//.test(u)) return u;
+        const have = Number(/\/t\/p\/w(\d+)\//.exec(u)[1]);
+        return kind === 'backdrop' || have >= 780 ? u : u.replace(/\/t\/p\/w\d+\//, '/t/p/w780/');
+      },
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

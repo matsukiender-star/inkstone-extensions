@@ -66,8 +66,8 @@ function parseBgeCards($) {
     const title = cleanText(card.find('.kan h3').first().text());
     if (!title) return;
 
-    const image = (link.find('img').first().attr('src') || '').trim();
-    if (!image) return;
+    let image = (link.find('img').first().attr('src') || '').trim();
+    if (!/^https?:\/\//.test(image)) image = '';
 
     results.push({
       mangaId,
@@ -177,7 +177,8 @@ class Source {
     const titleCell = findTableValue($, 'Judul');
     const title = (titleCell ? cleanText(titleCell.text()) : '') || mangaId;
 
-    const image = ($('.ims img').first().attr('src') || '').trim();
+    let image = ($('.ims img').first().attr('src') || '').trim();
+    if (!/^https?:\/\//.test(image)) image = '';
 
     const authorCell = findTableValue($, 'Author');
     const author = authorCell ? cleanText(authorCell.text()) : undefined;
@@ -254,9 +255,10 @@ class Source {
 
     const pages = [];
     $('#Baca_Komik img.ww').each((_, img) => {
-      const src = ($(img).attr('src') || '').trim();
+      const src = ($(img).attr('data-src') || $(img).attr('data-lazy-src') || $(img).attr('src') || '').trim();
       if (/^https?:\/\//.test(src)) pages.push(src);
     });
+    if (pages.length === 0) throw new Error('Komiku: no pages found in this chapter');
 
     return { id: chapterId, mangaId, pages };
   }
@@ -277,3 +279,44 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      hosts: ['thumbnail.komiku.org'],
+      match: (u) => /[?&](w|width)=\d{3,4}(&|$)/.test(u) && !/\/_next\/image/.test(u) && !/i[0-3]\.wp\.com/.test(u),
+      low: (u) => (Number(/[?&](?:w|width)=(\d+)/.exec(u)[1]) <= 240 ? u : u.replace(/([?&](?:w|width)=)\d+/, (m, k) => k + '240').replace(/&(?:h|height)=\d+/, '')),
+      high: (u) => (Number(/[?&](?:w|width)=(\d+)/.exec(u)[1]) >= 720 ? u : u.replace(/([?&](?:w|width)=)\d+/, (m, k) => k + '720').replace(/&(?:h|height)=\d+/, '')),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

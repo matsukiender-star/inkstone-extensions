@@ -226,7 +226,7 @@ class Source {
 
     const seen = new Set();
     const pageOf = (url) => String(url).replace(/^\/\//, 'https://').replace(/^http:/, 'https:');
-    const NEVER_PLAYS = /(^|\.)(netu\.ac|netu\.tv|hqq\.to|hqq\.tv|waaw\.tv|sbface\.com)$/i;
+    const NEVER_PLAYS = /(^|\.)(netu\.ac|netu\.tv|hqq\.to|hqq\.tv|waaw\.tv|sbface\.com|cvid\.lat)$/i;
     const embedEntries = validEmbeds
       .filter((e, i) => !gone.has(e.url) && !(found[i] && /^https?:\/\//.test(found[i].url)) && /^https?:\/\//.test(pageOf(e.url)) && !NEVER_PLAYS.test((/^https?:\/\/([^/]+)/.exec(pageOf(e.url)) || [])[1] || '') && !seen.has(pageOf(e.url)) && seen.add(pageOf(e.url)))
       .map((e) => {
@@ -323,3 +323,51 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /^https?:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)\//.test(u),
+      low: (u, kind) => {
+        const have = /\/t\/p\/w(\d+)\//.exec(u);
+        const want = kind === 'backdrop' ? 780 : 185;
+        return have && Number(have[1]) <= want ? u : u.replace(/\/t\/p\/(w\d+|original)\//, '/t/p/w' + want + '/');
+      },
+      high: (u, kind) => {
+        if (/\/t\/p\/original\//.test(u)) return u;
+        const have = Number(/\/t\/p\/w(\d+)\//.exec(u)[1]);
+        return kind === 'backdrop' || have >= 780 ? u : u.replace(/\/t\/p\/w\d+\//, '/t/p/w780/');
+      },
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

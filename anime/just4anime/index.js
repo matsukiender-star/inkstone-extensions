@@ -4,6 +4,12 @@ const SITE = 'https://just4anime.live';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const PAGE_SIZE = 24;
 const SERVER_LIMIT_MS = 12000;
+const LANGUAGE_CODES = {
+  english: 'en', japanese: 'ja', chinese: 'zh', german: 'de', french: 'fr', spanish: 'es', portuguese: 'pt', italian: 'it', russian: 'ru', arabic: 'ar', korean: 'ko', thai: 'th',
+  vietnamese: 'vi', indonesian: 'id', malay: 'ms', polish: 'pl', turkish: 'tr', hindi: 'hi', dutch: 'nl', swedish: 'sv', czech: 'cs', greek: 'el', hebrew: 'he', ukrainian: 'uk',
+  romanian: 'ro', hungarian: 'hu', danish: 'da', finnish: 'fi', norwegian: 'no', bulgarian: 'bg', croatian: 'hr', bengali: 'bn', tamil: 'ta', telugu: 'te', persian: 'fa', filipino: 'fil',
+  tagalog: 'fil',
+};
 
 const FEEDS = [
   { id: 'popular', name: 'Popular', path: 'popular' },
@@ -486,12 +492,16 @@ class Source {
     for (const t of Array.isArray(data.subtitles) ? data.subtitles : []) {
       if (!t || !/^https?:\/\//.test(String(t.url || ''))) continue;
       const name = clean(t.language || t.lang) || 'Subtitles';
-      const base = name.replace(/\s*\(.*$/, '') || name;
-      let label = base;
-      for (let n = 2; used.has(label.toLowerCase()); n++) label = `${base} ${n}`;
+      const base = name.replace(/\s*\(.*$/, '').replace(/\s+-\s+.*$/, '') || name;
+      const note = (/\b(Simplified|Traditional|SDH|Brazil(?:ian)?|Latin America(?:n)?|Castilian|European|Spain|Forced|CC|AI|Dubtitle|CR)\b/i.exec(name.slice(base.length)) || [])[1];
+      const shownNote = note && /^cr$/i.test(note) ? 'Crunchyroll' : note;
+      const named = shownNote && shownNote.toLowerCase() !== base.toLowerCase() ? `${base} (${shownNote})` : base;
+      let label = named;
+      for (let n = 2; used.has(label.toLowerCase()); n++) label = `${named} ${n}`;
       used.add(label.toLowerCase());
       const code = clean(t.lang);
-      subtitles.push({ url: t.url, label, language: /^[a-z]{2,3}$/i.test(code) ? code.toLowerCase() : name, format: 'vtt' });
+      const language = LANGUAGE_CODES[base.toLowerCase()] || (/^[a-z]{2}$/i.test(code) ? code.toLowerCase() : '');
+      subtitles.push(Object.assign({ url: t.url, label }, language ? { language } : {}, { format: 'vtt' }));
     }
     const ordered = subtitles.filter((s) => s.language === 'en').concat(subtitles.filter((s) => s.language !== 'en'));
     return { source, subtitles: ordered, intro: span(data.intro), outro: span(data.outro) };
@@ -543,3 +553,43 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /anilist\.co\/file\/anilistcdn\/media\/(anime|manga)\/cover\/(small|medium|large)\//.test(u),
+      low: (u) => u.replace(/\/cover\/(small|medium|large)\//, '/cover/medium/'),
+      high: (u) => u.replace(/\/cover\/(small|medium|large)\//, '/cover/large/'),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

@@ -1,8 +1,8 @@
 const SERIES = [
-  { id: 'americandad', title: 'American Dad', blog: 'https://veramericandadlatino.blogspot.com' },
-  { id: 'padredefamilia', title: 'Padre de familia', blog: 'https://verpadredefamiliagratis.blogspot.com' },
-  { id: 'malcolm', title: 'Malcolm el de en medio', blog: 'https://vermalcolmeldeenmediogratis.blogspot.com' },
-  { id: 'cleveland', title: 'The Cleveland Show', blog: 'https://vertheclevelandshowgratis.blogspot.com' },
+  { id: 'americandad', title: 'American Dad', blog: 'https://veramericandadlatino.blogspot.com', ageRating: 16, tags: ['Animación', 'Comedia'] },
+  { id: 'padredefamilia', title: 'Padre de familia', blog: 'https://verpadredefamiliagratis.blogspot.com', aliases: ['Family Guy'], ageRating: 16, tags: ['Animación', 'Comedia'] },
+  { id: 'malcolm', title: 'Malcolm el de en medio', blog: 'https://vermalcolmeldeenmediogratis.blogspot.com', aliases: ['Malcolm in the Middle'], ageRating: 0, tags: ['Comedia'] },
+  { id: 'cleveland', title: 'The Cleveland Show', blog: 'https://vertheclevelandshowgratis.blogspot.com', ageRating: 16, tags: ['Animación', 'Comedia'] },
 ];
 
 const BROWSER = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', 'Accept-Language': 'es' };
@@ -50,7 +50,7 @@ function text(html) {
 
 class Source {
   constructor() {
-    this.requests = App.createRequestManager({ rateLimit: { requestsPerSecond: 3 } });
+    this.requests = App.createRequestManager({});
     this.covers = new Map();
     this.episodes = new Map();
   }
@@ -62,9 +62,9 @@ class Source {
   async getSearchResults(request, metadata) {
     if (metadata && metadata.page > 1) return { results: [] };
     const query = folded((request && request.title) || '').trim();
-    const shown = SERIES.filter((s) => !query || folded(s.title).includes(query));
+    const shown = SERIES.filter((s) => !query || folded([s.title].concat(s.aliases || []).join(' ')).includes(query));
     const results = [];
-    for (const s of shown) results.push({ mangaId: s.id, title: s.title, image: await this.cover(s), medium: 'anime' });
+    for (const s of shown) results.push({ mangaId: s.id, title: s.title, image: await this.cover(s), ageRating: s.ageRating, medium: 'anime' });
     return { results };
   }
 
@@ -77,7 +77,8 @@ class Source {
         image: await this.cover(series),
         desc: `${text(feed.feed.subtitle && feed.feed.subtitle.$t) || series.title}. Doblaje latino.`,
         status: 'UNKNOWN',
-        tags: ['Animación', 'Comedia'],
+        ageRating: series.ageRating,
+        tags: series.tags,
         webURL: `${series.blog}/`,
         medium: 'anime',
       },
@@ -106,7 +107,7 @@ class Source {
           chapterId: id,
           name: named ? `Episodio ${episode}: ${named}` : `Episodio ${episode}`,
           number: episode,
-          season: String(season),
+          season,
           seasonName: `Temporada ${season}`,
           time: Date.parse(entry.published.$t) || undefined,
         });
@@ -127,7 +128,9 @@ class Source {
     const found = await Promise.all(urls.map((url) => this.extract(url).catch(() => null)));
     const videos = found.filter((v) => v && /^https?:\/\//.test(v.url));
     if (videos.length) return videos;
-    if (!urls.length) throw new Error('Animaceries: this episode lists no servers');
+    if (!urls.length) {
+      throw new Error(all.length ? 'Animaceries: this episode is only on MEGA, which no player opens' : 'Animaceries: this episode lists no servers');
+    }
     return urls.map((url) => ({ url, type: 'embed', quality: (/^https?:\/\/([^/]+)/.exec(url) || [])[1], server: (/^https?:\/\/([^/]+)/.exec(url) || [])[1] }));
   }
 
@@ -180,3 +183,46 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /^https?:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)\//.test(u),
+      low: (u, kind) => {
+        const have = /\/t\/p\/w(\d+)\//.exec(u);
+        const want = kind === 'backdrop' ? 780 : 185;
+        return have && Number(have[1]) <= want ? u : u.replace(/\/t\/p\/(w\d+|original)\//, '/t/p/w' + want + '/');
+      },
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

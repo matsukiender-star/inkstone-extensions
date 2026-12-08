@@ -6,7 +6,9 @@ const CONFIG = {
   "pageSize": 36,
   "referer": true,
   "imageHeaders": false,
-  "genres": "none",
+  "genres": "links",
+  "genrePath": "/genre/",
+  "genreJoin": "+",
   "feeds": [
     {
       "id": "latest",
@@ -294,12 +296,15 @@ class Source {
 
   async getSearchTags() {
     if (CONFIG.genres === 'none') return [];
+    if (CONFIG.genres === 'list') {
+      return (CONFIG.genreList || []).map((s) => ({ id: s.slice(0, s.indexOf('=')), label: s.slice(s.indexOf('=') + 1) }));
+    }
     try {
       const tags = [];
       const seen = new Set();
       if (CONFIG.genres === 'links') {
         const $ = cheerio.load(await this.requestHTML(`${SITE_BASE}${CONFIG.archivePath}`));
-        $('a[href*="-genre/"]').each((_, el) => {
+        $(`a[href*="${CONFIG.genrePath || '-genre/'}"]`).each((_, el) => {
           const slug = ((($(el).attr('href') || '').split(/[?#]/)[0]).split('/').filter(Boolean).pop() || '').trim();
           const label = cleanText($(el).clone().children().remove().end().text()) || cleanText($(el).text());
           if (!slug || !label || seen.has(slug)) return;
@@ -338,7 +343,11 @@ class Source {
 
     let url;
     let parse;
-    if (query || tags.length > 0) {
+    if (CONFIG.genrePath && tags.length > 0) {
+      const ids = CONFIG.genreJoin ? tags.map((t) => encodeURIComponent(t.id)).join(CONFIG.genreJoin) : encodeURIComponent(tags[0].id);
+      url = `${SITE_BASE}${CONFIG.genrePath}${ids}/${page > 1 ? `page/${page}/` : ''}`;
+      parse = parseGrid;
+    } else if (query || tags.length > 0) {
       const path = page > 1 ? `/page/${page}/` : '/';
       let qs = `s=${encodeURIComponent(query)}&post_type=wp-manga`;
       tags.forEach((t) => (qs += `&genre[]=${encodeURIComponent(t.id)}`));
@@ -356,6 +365,7 @@ class Source {
       html = await this.requestHTML(url);
     } catch (e) {
       if (page > 1) return { results: [], metadata: undefined };
+      if (CONFIG.genrePath && tags.length > 0 && / HTTP 404$/.test(String(e && e.message))) return { results: [], metadata: undefined };
       throw e;
     }
     const $ = cheerio.load(html);
@@ -554,3 +564,48 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      hosts: ['klikmanga.org'],
+      match: (u) => /\/(wp-content\/uploads|WP-manga|uploads)\/.*-\d{2,4}x\d{2,4}\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(u),
+      high: (u) => (/\.gif(\?|$)/i.test(u) ? u : u.replace(/-\d{2,4}x\d{2,4}(\.(jpe?g|png|webp))(\?.*)?$/i, '$1$3')),
+    },
+    {
+      hosts: ['klikmanga.org'],
+      match: (u) => /-(350x476|193x278)\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(u),
+      low: (u) => u.replace(/-(350x476|193x278)(\.(jpe?g|png|webp|gif))/i, '-175x238$2'),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

@@ -363,6 +363,39 @@ function collapseSeasons(page, request) {
   return results === page.results ? page : Object.assign({}, page, { results });
 }
 
+const SUBTITLE_CODES = {
+  english: 'en', arabic: 'ar', chinese: 'zh', indonesian: 'id', japanese: 'ja', malay: 'ms', portuguese: 'pt', spanish: 'es', german: 'de', french: 'fr',
+  italian: 'it', russian: 'ru', korean: 'ko', thai: 'th', vietnamese: 'vi', turkish: 'tr', polish: 'pl', dutch: 'nl', hindi: 'hi', tagalog: 'fil', filipino: 'fil',
+};
+function subtitleName(text) {
+  const raw = String(text || '').trim() || 'Subtitles';
+  const head = /^([A-Za-z]+)/.exec(raw);
+  const code = head ? SUBTITLE_CODES[head[1].toLowerCase()] : '';
+  let label = raw;
+  const doubled = head ? new RegExp('^' + head[1] + ' \\(' + head[1] + '(.*)\\)$', 'i').exec(raw) : null;
+  if (doubled) {
+    const groups = [];
+    let depth = 0;
+    let from = -1;
+    for (let i = 0; i < doubled[1].length; i++) {
+      const c = doubled[1][i];
+      if (c === '(') {
+        if (depth === 0) from = i + 1;
+        depth++;
+      } else if (c === ')' && depth > 0) {
+        depth--;
+        if (depth === 0) groups.push(doubled[1].slice(from, i));
+      }
+    }
+    label = head[1] + (groups.length > 1 ? ` (${groups[0].trim()})` : '');
+  }
+  return { label, language: code || '' };
+}
+function subtitleFormat(url) {
+  const m = /\.(ass|ssa|srt|vtt)(?:[?#]|$)/i.exec(url);
+  return m ? m[1].toLowerCase() : 'vtt';
+}
+
 class Source {
   constructor() {
     this.requests = App.createRequestManager({});
@@ -539,11 +572,12 @@ class Source {
       for (const t of Array.isArray(s.track) ? s.track : []) {
         const url = clean(t && t.trackPath);
         if (!/^https?:\/\//.test(url) || (t.kind && String(t.kind) !== 'captions' && String(t.kind) !== 'subtitles')) continue;
-        const base = clean(t.label) || 'Subtitles';
+        const named = subtitleName(clean(t.label));
+        const base = named.label;
         let label = base;
         for (let n = 2; used.has(label.toLowerCase()); n++) label = `${base} ${n}`;
         used.add(label.toLowerCase());
-        subtitles.push({ url, label, language: /^english/i.test(base) ? 'en' : base, format: /\.srt(?:[?#]|$)/i.test(url) ? 'srt' : 'vtt' });
+        subtitles.push({ url, label, language: named.language, format: subtitleFormat(url) });
       }
       const english = subtitles.filter((t) => t.language === 'en');
       const ordered = english.concat(subtitles.filter((t) => t.language !== 'en'));
@@ -572,3 +606,43 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /anilist\.co\/file\/anilistcdn\/media\/(anime|manga)\/cover\/(small|medium|large)\//.test(u),
+      low: (u) => u.replace(/\/cover\/(small|medium|large)\//, '/cover/medium/'),
+      high: (u) => u.replace(/\/cover\/(small|medium|large)\//, '/cover/large/'),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

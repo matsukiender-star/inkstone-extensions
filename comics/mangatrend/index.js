@@ -6,7 +6,8 @@ const CONFIG = {
   "pageSize": 20,
   "referer": true,
   "imageHeaders": false,
-  "genres": "none",
+  "genres": "checkbox",
+  "archiveTitle": true,
   "feeds": [
     {
       "id": "update",
@@ -212,10 +213,11 @@ class Source {
     const page = (metadata && metadata.page) || 1;
 
     let url;
-    if (query) {
+    if (query && !(tags.length > 0 && CONFIG.archiveTitle)) {
       url = `${SITE_BASE}${page > 1 ? `/page/${page}/` : '/'}?s=${encodeURIComponent(query)}`;
     } else {
       let qs = `page=${page}&order=${encodeURIComponent(feed)}`;
+      if (query) qs += `&title=${encodeURIComponent(query)}`;
       tags.forEach((t) => String(t.id).split(',').forEach((id) => (qs += `&genre[]=${encodeURIComponent(id)}`)));
       url = `${SITE_BASE}${CONFIG.archivePath}?${qs}`;
     }
@@ -314,11 +316,13 @@ class Source {
     const html = await this.requestHTML(url);
     let pages = [];
     const m = /ts_reader\.run\((\{[\s\S]*?\})\)\s*;/.exec(html);
+    let siteHasNoImages = false;
     if (m) {
       try {
         const data = JSON.parse(m[1]);
         const source = (data.sources || [])[0];
         pages = ((source && source.images) || []).map((u) => absolute(u)).filter(Boolean);
+        siteHasNoImages = pages.length === 0 && /NO IMAGE YET/i.test(String(data.noimagehtml || ''));
       } catch (e) {
         pages = [];
       }
@@ -334,6 +338,7 @@ class Source {
         pages.push(absolute(src));
       });
     }
+    if (pages.length === 0 && siteHasNoImages) throw new Error(CONFIG.name + ' has no images for this chapter yet (its own reader shows NO IMAGE YET)');
     if (pages.length === 0) throw new Error(CONFIG.name + ' returned no pages for this chapter');
     const details = { id: chapterId, mangaId, pages };
     withImageAuth(details);
@@ -353,3 +358,55 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const withQuery = (u, drop, add) => {
+    const [base, q = ''] = u.split('?');
+    const parts = q.split('&').filter((p) => p && !drop.test(p.split('=')[0]));
+    if (add) parts.push(add);
+    return parts.length ? `${base}?${parts.join('&')}` : base;
+  };
+  const RULES = [
+    {
+      match: (u) => /^https?:\/\/i[0-3]\.wp\.com\//.test(u),
+      low: (u) => {
+        const have = /[?&](?:w=|resize=|fit=)(\d+)/.exec(u);
+        return have && Number(have[1]) <= 220 ? u : withQuery(u, /^(w|h|resize|fit|crop|quality)$/, 'w=200');
+      },
+      high: (u) => {
+        const have = /[?&](?:w=|resize=|fit=)(\d+)/.exec(u);
+        return !have || Number(have[1]) >= 800 ? u : withQuery(u, /^(w|h|resize|fit|crop|quality)$/, 'w=800');
+      },
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

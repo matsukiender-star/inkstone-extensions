@@ -124,7 +124,7 @@ function cleanText(text) {
   return String(text === undefined || text === null ? '' : text).replace(/\s+/g, ' ').trim();
 }
 
-const SUGGESTIVE_TITLE = /\b(hentai|erotic\w*|porn\w*|nsfw|xxx|sex(?:y|ual)?|nude|nudity|ecchi|lewd|futanari)\b/i;
+const SUGGESTIVE_TITLE = /\b(hentai|erotic\w*|porn\w*|nsfw|xxx|sex(?:y|ual)?|nude|nudity|ecchi|lewd|futanari|uncensored)\b/i;
 
 function ageOf(show) {
   if (!show) return 0;
@@ -178,8 +178,22 @@ function card(show) {
     ageRating: ageOf(show),
   };
   const image = imageOf(show.thumbnail);
+  if (!image && !cleanText(show.rating) && !(Array.isArray(show.genres) && show.genres.length)) return null;
   if (image) out.image = image;
   return out;
+}
+
+function clockSubtitles(list) {
+  const out = [];
+  for (const t of Array.isArray(list) ? list : []) {
+    const url = cleanText(t && (t.src || t.url || t.file));
+    if (!/^https:\/\//.test(url)) continue;
+    const code = cleanText(t.lang || t.language).toLowerCase();
+    const language = /^[a-z]{2}(-[a-z0-9]+)?$/.test(code) ? code : code === 'english' ? 'en' : '';
+    const label = cleanText(t.label) || (language === 'en' ? 'English' : cleanText(t.lang || t.language) || 'Subtitles');
+    out.push(Object.assign({ url, label }, language ? { language } : {}));
+  }
+  return out.filter((t) => t.language === 'en').concat(out.filter((t) => t.language !== 'en'));
 }
 
 class Source {
@@ -444,12 +458,13 @@ class Source {
         const headers = link.headers && typeof link.headers === 'object' ? link.headers : { Referer: `${SITE}/` };
         const probe = await this.requests.schedule(App.createRequest({ url: link.link, method: 'GET', headers: Object.assign({ Range: 'bytes=0-1023' }, headers) }));
         if (probe.status < 200 || probe.status >= 300) continue;
+        const subtitles = clockSubtitles(link.subtitles);
         if (link.hls === true) {
           if (String(probe.data).replace(/^\s+/, '').indexOf('#EXTM3U') !== 0) continue;
-          out.push({ type: 'hls', url: link.link, quality: `Auto ${label}`, server: NAME, headers });
+          out.push(Object.assign({ type: 'hls', url: link.link, quality: `Auto ${label}`, server: NAME, headers }, subtitles.length ? { subtitles } : {}));
         } else {
           const res = parseInt(link.resolutionStr, 10);
-          out.push({ type: 'mp4', url: link.link, quality: `${res > 0 ? res + 'p' : 'Auto'} ${label}`, server: NAME, headers });
+          out.push(Object.assign({ type: 'mp4', url: link.link, quality: `${res > 0 ? res + 'p' : 'Auto'} ${label}`, server: NAME, headers }, subtitles.length ? { subtitles } : {}));
         }
       }
       return out;
@@ -496,3 +511,42 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /anilist\.co\/file\/anilistcdn\/media\/(anime|manga)\/cover\/(small|medium|large)\//.test(u),
+      low: (u) => u.replace(/\/cover\/(small|medium|large)\//, '/cover/medium/'),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();
