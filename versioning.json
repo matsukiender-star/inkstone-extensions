@@ -15791,6 +15791,32 @@
       "language": "en",
       "contentRating": "mature",
       "sha256": "62edd023ce5113180f78d26c9aed076ed75f6c4ffae214ca4377a2c20e0f8980"
+    },
+    {
+      "id": "mangacrab",
+      "name": "MangaCrab",
+      "version": "1.0.1",
+      "medium": "comics",
+      "website": "https://es.mangacrab.org",
+      "iconUrl": "https://inkstone.web.app/mangacrab/icon.png",
+      "hosts": [
+        "es.mangacrab.org",
+        "mangacrab.org"
+      ],
+      "description": "Manhwa・Manhua・Manga\n\nCatalog・1,100+\n\nRestrictions:\n・Rate Limit\n・Locked Chapters",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "30feac1c9a6c9839ca5560b80c701ca167d74bdacaf99a8daa7d950b8e9548dc"
     }
   ]
 }
