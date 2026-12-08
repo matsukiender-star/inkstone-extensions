@@ -9314,9 +9314,9 @@
     {
       "id": "animeonlineninja",
       "name": "AnimeOnline.Ninja",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "medium": "anime",
-      "website": "https://ww4.animeonline.ninja",
+      "website": "https://veranime.ninja",
       "iconUrl": "https://inkstone.web.app/animeonlineninja/icon.png",
       "hosts": [
         "ver2.animeonline.ninja",
@@ -9392,7 +9392,24 @@
         "playmogo.com",
         "*.playmogo.com",
         "ww4.animeonline.ninja",
-        "*.ww4.animeonline.ninja"
+        "*.ww4.animeonline.ninja",
+        "veranime.ninja",
+        "*.veranime.ninja",
+        "darkanimes.com",
+        "*.darkanimes.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "filelions.top",
+        "vibuxer.com",
+        "savefiles.com",
+        "filemoon0.top",
+        "filemooon.link",
+        "dood.la",
+        "dood.so",
+        "mxdrop.sx",
+        "mixdrop.top"
       ],
       "description": "Anime・Movies・Live Action\n\nRestrictions:\n・Cloudflare Checks\n・Rate Limit",
       "capabilities": [
@@ -9407,7 +9424,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "de6875c679bcae951dd37f0d37aa24e9156b8c9a5ed250f288c689af744a4744"
+      "sha256": "9693762f7121fd4b9af79d31972dd1256e6b7c4700e6c9c3f11526621f11f5c4"
     },
     {
       "id": "asialiveaction",
