@@ -7364,7 +7364,7 @@
     {
       "id": "monoschinos",
       "name": "MonosChinos",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "medium": "anime",
       "website": "https://monoschinos.st",
       "iconUrl": "https://inkstone.web.app/monoschinos/icon.png",
@@ -7388,7 +7388,9 @@
         "yourupload.com",
         "www.yourupload.com",
         "caseyseemavoid.com",
-        "*.caseyseemavoid.com"
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime\n\nCatalog・4,000+\n\nRestrictions:\n・Cloudflare Checks",
       "capabilities": [
@@ -8801,7 +8803,7 @@
     {
       "id": "animejl",
       "name": "AnimeJL",
-      "version": "1.0.18",
+      "version": "1.0.19",
       "medium": "anime",
       "website": "https://www.anime-jl.net",
       "iconUrl": "https://inkstone.web.app/animejl/icon.png",
@@ -8877,7 +8879,9 @@
         "sendvid.com",
         "*.sendvid.com",
         "caseyseemavoid.com",
-        "uqload.net"
+        "uqload.net",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime・Donghua・Hentai\n\nCatalog・2,000+\n\nRestrictions:\n・Rate Limit",
       "capabilities": [
@@ -9034,9 +9038,9 @@
     {
       "id": "animeonlineninja",
       "name": "AnimeOnline.Ninja",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "medium": "anime",
-      "website": "https://ww4.animeonline.ninja",
+      "website": "https://veranime.ninja",
       "iconUrl": "https://inkstone.web.app/animeonlineninja/icon.png",
       "hosts": [
         "ver2.animeonline.ninja",
@@ -9112,7 +9116,24 @@
         "playmogo.com",
         "*.playmogo.com",
         "ww4.animeonline.ninja",
-        "*.ww4.animeonline.ninja"
+        "*.ww4.animeonline.ninja",
+        "veranime.ninja",
+        "*.veranime.ninja",
+        "darkanimes.com",
+        "*.darkanimes.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "filelions.top",
+        "vibuxer.com",
+        "savefiles.com",
+        "filemoon0.top",
+        "filemooon.link",
+        "dood.la",
+        "dood.so",
+        "mxdrop.sx",
+        "mixdrop.top"
       ],
       "description": "Anime・Movies・Live Action\n\nRestrictions:\n・Cloudflare Checks\n・Rate Limit",
       "capabilities": [
@@ -9127,7 +9148,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "de6875c679bcae951dd37f0d37aa24e9156b8c9a5ed250f288c689af744a4744",
+      "sha256": "9693762f7121fd4b9af79d31972dd1256e6b7c4700e6c9c3f11526621f11f5c4",
       "category": "anime"
     },
     {
@@ -9501,7 +9522,7 @@
     {
       "id": "katanime",
       "name": "Katanime",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "medium": "anime",
       "website": "https://katanime.net",
       "iconUrl": "https://inkstone.web.app/katanime/icon.png",
@@ -9532,7 +9553,9 @@
         "shannoncoldalready.com",
         "ashleyhardat.com",
         "caseyseemavoid.com",
-        "*.caseyseemavoid.com"
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime\n\nCatalog・3,000+",
       "capabilities": [
@@ -10061,7 +10084,7 @@
     {
       "id": "veranimes",
       "name": "VerAnimes",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "medium": "anime",
       "website": "https://wwv.veranimes.net",
       "iconUrl": "https://inkstone.web.app/veranimes/icon.png",
@@ -10091,7 +10114,9 @@
         "ashleyhardat.com",
         "arianathankspecial.com",
         "caseyseemavoid.com",
-        "*.caseyseemavoid.com"
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime\n\nCatalog・6,000+",
       "capabilities": [
@@ -14967,7 +14992,7 @@
     {
       "id": "heavenmanga",
       "name": "HeavenManga",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "medium": "comics",
       "website": "https://heavenmanga.com",
       "iconUrl": "https://inkstone.web.app/heavenmanga/icon.png",
@@ -14978,7 +15003,9 @@
         "i.ibb.co",
         "*.googleusercontent.com",
         "images2.imgbox.com",
-        "image.issuu.com"
+        "image.issuu.com",
+        "img1.heavenmanga.com",
+        "*.heavenmanga.com"
       ],
       "description": "Manga・Manhwa・Manhua\n\nCatalog・10,000+\n\nRestrictions:\n・Rate Limit",
       "capabilities": [
@@ -15300,7 +15327,7 @@
     {
       "id": "animacerieslatino",
       "name": "Animaceries Latino",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "medium": "anime",
       "website": "https://veramericandadlatino.blogspot.com",
       "description": "Western・Cartoons\n\nCatalog・4\n\nRestrictions:\n・Cloudflare Checks",
@@ -15333,6 +15360,12 @@
             }
           ]
         }
+      ],
+      "hosts": [
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "category": "movies"
     },
