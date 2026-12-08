@@ -25,6 +25,7 @@ const SUGGESTIVE_TITLE = /\b(sex|sexy|sexual|erotic|erotica|nympho|seduce|seduci
 const DEAD_STREAM_HOSTS = ['vidmmo.com'];
 const DEAD_SUBTITLE_HOSTS = ['sub.wyzie.ru'];
 const NEEDS_AGENT_HOSTS = ['zudrama.top', 'dramasub.top'];
+const NOTICE_HOSTS = ['dramasub.top'];
 
 const LANGUAGE_CODES = {
   english: 'en', khmer: 'km', arabic: 'ar', filipino: 'fil', tagalog: 'fil', french: 'fr', hindi: 'hi', malay: 'ms', indonesian: 'id', indonesia: 'id',
@@ -184,6 +185,7 @@ class Source {
   constructor() {
     this.requests = App.createRequestManager({});
     this.genres = null;
+    this.notices = new Map();
   }
 
   getSourceFeeds() {
@@ -419,16 +421,46 @@ class Source {
     subtitles.forEach((t) => {
       delete t.isDefault;
     });
+    const usable = await this.withoutNotices(subtitles);
 
-    const names = subtitles.map((t) => t.label);
+    const names = usable.map((t) => t.label);
     const soft = names.length ? ' Softsub: ' + (names.length <= 3 ? names.join(', ') : `${names[0]} and ${names.length - 1} more`) : '';
     return candidates.slice(0, 3).map((c, i) => {
       const headers = { Referer: SITE + '/' };
       if (hostIn(c.host, NEEDS_AGENT_HOSTS)) headers['User-Agent'] = UA;
       const entry = { url: c.url, quality: (c.isHls ? 'Auto' : 'Direct') + soft, type: c.isHls ? 'hls' : 'mp4', server: i === 0 ? SERVER : `${SERVER} ${i + 1}`, headers };
-      if (subtitles.length) entry.subtitles = subtitles;
+      if (usable.length) entry.subtitles = usable;
       return entry;
     });
+  }
+
+  async withoutNotices(subtitles) {
+    const keep = [];
+    const probed = new Map();
+    for (const t of subtitles) {
+      const host = hostOf(t.url);
+      if (!hostIn(host, NOTICE_HOSTS)) {
+        keep.push(t);
+        continue;
+      }
+      if (!probed.has(host)) {
+        const hit = this.notices.get(host);
+        if (hit && Date.now() - hit.at < 30 * 60 * 1000) probed.set(host, hit.notice);
+        else {
+          let notice = false;
+          try {
+            const response = await this.send({ url: t.url, method: 'GET', headers: { 'User-Agent': UA } });
+            notice = response.status === 200 && /surreptitiously using content from Kisskh/i.test(String(response.data || '').slice(0, 2000));
+          } catch (e) {
+            if (e && (e.kind === 'challenge' || e.kind === 'blocked' || /allowed hosts/i.test(String(e.message)))) throw e;
+          }
+          this.notices.set(host, { at: Date.now(), notice });
+          probed.set(host, notice);
+        }
+      }
+      if (!probed.get(host)) keep.push(t);
+    }
+    return keep;
   }
 
   async getChapterDetails(mangaId, chapterId) {
@@ -479,3 +511,51 @@ function qs(params) {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /^https?:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)\//.test(u),
+      low: (u, kind) => {
+        const have = /\/t\/p\/w(\d+)\//.exec(u);
+        const want = kind === 'backdrop' ? 780 : 185;
+        return have && Number(have[1]) <= want ? u : u.replace(/\/t\/p\/(w\d+|original)\//, '/t/p/w' + want + '/');
+      },
+      high: (u, kind) => {
+        if (/\/t\/p\/original\//.test(u)) return u;
+        const have = Number(/\/t\/p\/w(\d+)\//.exec(u)[1]);
+        return kind === 'backdrop' || have >= 780 ? u : u.replace(/\/t\/p\/w\d+\//, '/t/p/w780/');
+      },
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

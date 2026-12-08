@@ -494,7 +494,7 @@ class Source {
       const time = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ep.air_date || ''));
       if (time) {
         const ms = Date.UTC(+time[1], +time[2] - 1, +time[3]);
-        if (Number.isFinite(ms)) out.time = ms;
+        if (Number.isFinite(ms) && ms > 1e11) out.time = ms;
       }
       if (cleanText(ep.name)) out.title = cleanText(ep.name);
       if (ep.still_path) out.thumbnail = poster(ep.still_path, 'w300');
@@ -577,7 +577,8 @@ class Source {
     (Array.isArray(data.subtitles) ? data.subtitles : []).forEach((s) => {
       if (!s || !s.url || languageName(s.language) !== 'English' || /forced/i.test(String(s.title))) return;
       if (subtitles.length >= 3) return;
-      subtitles.push({ url: s.url, label: cleanText(s.title) || 'English', language: 'en' });
+      const named = cleanText(s.title);
+      subtitles.push({ url: s.url, label: !named ? 'English' : /english/i.test(named) ? named : 'English ' + named, language: 'en' });
     });
     if (subtitles.length) parts.push('Softsub: English');
     const video = { url, quality: parts.join(', '), type: 'hls', server: 'Jennifer 4K', headers: { Referer: PLAYER_REFERER } };
@@ -656,3 +657,51 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /^https?:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)\//.test(u),
+      low: (u, kind) => {
+        const have = /\/t\/p\/w(\d+)\//.exec(u);
+        const want = kind === 'backdrop' ? 780 : 185;
+        return have && Number(have[1]) <= want ? u : u.replace(/\/t\/p\/(w\d+|original)\//, '/t/p/w' + want + '/');
+      },
+      high: (u, kind) => {
+        if (/\/t\/p\/original\//.test(u)) return u;
+        const have = Number(/\/t\/p\/w(\d+)\//.exec(u)[1]);
+        return kind === 'backdrop' || have >= 780 ? u : u.replace(/\/t\/p\/w\d+\//, '/t/p/w780/');
+      },
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();

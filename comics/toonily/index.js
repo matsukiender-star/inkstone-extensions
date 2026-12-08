@@ -7,6 +7,8 @@ const MONTHS = {
   Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
 };
 
+const FEED_IDS = ['new-manga', 'trending', 'views', 'rating', 'alphabet'];
+
 function cleanText(text) {
   return (text || '').replace(/\s+/g, ' ').trim();
 }
@@ -102,6 +104,26 @@ function parseRelatedManga($) {
   return related;
 }
 
+function parseGenreList($) {
+  const tags = [];
+  const seen = {};
+  $('.genres a[href*="/genre/"]').each((_, a) => {
+    const link = $(a);
+    const m = (link.attr('href') || '').match(/\/genre\/([^/?#]+)/);
+    if (!m) return;
+    const id = decodeURIComponent(m[1]);
+    const clone = link.clone();
+    clone.find('.count').remove();
+    const label = cleanText(clone.text());
+    if (!id || !label || seen[id]) return;
+    seen[id] = true;
+    tags.push({ id, label });
+  });
+  return tags;
+}
+
+let genreCache = null;
+
 function parseMangaList($) {
   const results = [];
 
@@ -143,7 +165,16 @@ class Source {
   }
 
   async getSearchTags() {
-    return [];
+    if (genreCache) return genreCache;
+    try {
+      const html = await this.requestHTML(`${SITE_BASE}/webtoons/`);
+      const tags = parseGenreList(cheerio.load(html));
+      if (tags.length > 0) genreCache = tags;
+      return tags;
+    } catch (e) {
+      console.error('Toonily getSearchTags failed:', e);
+      return [];
+    }
   }
 
   async getSearchResults(request, metadata) {
@@ -154,6 +185,28 @@ class Source {
     const query = (request && request.title) || '';
     const page = (metadata && metadata.page) || 1;
     const feed = (request && request.feed) || 'new-manga';
+    const tagIds = ((request && request.includedTags) || [])
+      .map((t) => (t && t.id) || '')
+      .filter(Boolean);
+
+    if (tagIds.length > 0) {
+      const order = FEED_IDS.indexOf(feed) >= 0 ? `?m_orderby=${encodeURIComponent(feed)}` : '';
+      const genreUrl = `${SITE_BASE}/genre/${encodeURIComponent(tagIds[0])}/${page > 1 ? `page/${page}/` : ''}${order}`;
+      let genreHtml;
+      try {
+        genreHtml = await this.requestHTML(genreUrl);
+      } catch (e) {
+        if (/HTTP 404/.test(String(e && e.message))) return { results: [] };
+        throw e;
+      }
+      const $g = cheerio.load(genreHtml);
+      const genreResults = parseMangaList($g);
+      const genreNext = $g('a.nextpostslink').length > 0;
+      return {
+        results: genreResults,
+        metadata: genreResults.length > 0 && genreNext ? { page: page + 1 } : undefined,
+      };
+    }
 
     const url = query
       ? `${SITE_BASE}/?s=${encodeURIComponent(query)}&post_type=wp-manga&paged=${page}`
@@ -287,3 +340,43 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      hosts: ['static.tnlycdn.com'],
+      match: (u) => /-\d{2,4}x\d{2,4}\.(jpe?g|png|webp)(\?.*)?$/i.test(u),
+      high: (u) => u.replace(/-\d{2,4}x\d{2,4}(\.(jpe?g|png|webp))(\?.*)?$/i, '$1$3'),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();
