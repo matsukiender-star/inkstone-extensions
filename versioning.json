@@ -6944,31 +6944,6 @@
       ]
     },
     {
-      "id": "nekoscans",
-      "name": "NekoScans",
-      "version": "1.0.0",
-      "medium": "comics",
-      "website": "https://nekoproject.org",
-      "iconUrl": "https://inkstone.web.app/nekoscans/icon.png",
-      "hosts": [
-        "nekoproject.org",
-        "*.nekoproject.org"
-      ],
-      "description": "Manga・Manhwa・Manhua\n\nCatalog・50+",
-      "capabilities": [
-        "browse",
-        "search",
-        "genres",
-        "details",
-        "chapters",
-        "reader"
-      ],
-      "language": "es",
-      "contentRating": "safe",
-      "sha256": "22f7fbf9fcfac6e0c091166dbcd2f23c4af2222805397b88b3ca2e0c5fbc4881",
-      "category": "scans"
-    },
-    {
       "id": "ninjascan",
       "name": "Ninja Scan",
       "version": "1.1.0",
@@ -14594,32 +14569,6 @@
       "category": "scans"
     },
     {
-      "id": "bloomscans",
-      "name": "BloomScans",
-      "version": "1.0.2",
-      "medium": "comics",
-      "website": "https://bloomscans.com",
-      "iconUrl": "https://inkstone.web.app/bloomscans/icon.png",
-      "hosts": [
-        "bloomscans.com"
-      ],
-      "description": "Manhwa・Manga\n\nCatalog・50+\n\nRestrictions:\n・Rate Limit",
-      "capabilities": [
-        "browse",
-        "search",
-        "chapters",
-        "details",
-        "genres",
-        "reader"
-      ],
-      "language": "es",
-      "contentRating": "mature",
-      "author": "matsukiender-star",
-      "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "c10363334130da50e6746ee1f47390932fa5a1349a09b021b47f8a1f0e56ae85",
-      "category": "scans"
-    },
-    {
       "id": "ritto",
       "name": "Ritto",
       "version": "1.1.0",
@@ -15552,33 +15501,6 @@
       "file": "comics/mangacrab/index.js",
       "sha256": "a4f94bd80e6f8cf0460190b1935b65335fd669269951a9b42106d2fbc196b125",
       "category": "scans"
-    },
-    {
-      "id": "manhuaonline",
-      "name": "ManhuaOnline",
-      "version": "1.0.0",
-      "medium": "comics",
-      "website": "https://samurai.j5z.xyz",
-      "iconUrl": "https://inkstone.web.app/manhuaonline/icon.png",
-      "hosts": [
-        "samurai.j5z.xyz"
-      ],
-      "description": "Manhua・Manhwa・Manga\n\nCatalog・200+\n\nRestrictions:\n・Rate Limit",
-      "capabilities": [
-        "browse",
-        "search",
-        "genres",
-        "details",
-        "chapters",
-        "reader"
-      ],
-      "language": "es",
-      "contentRating": "mature",
-      "author": "matsukiender-star",
-      "authorUrl": "https://github.com/matsukiender-star",
-      "file": "comics/manhuaonline/index.js",
-      "sha256": "ae90314a606099b48b88612b3e33fb92f2b5a54f70e65326d8b3848f2d92233e",
-      "category": "general"
     },
     {
       "id": "lhentai",
