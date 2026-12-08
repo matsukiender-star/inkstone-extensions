@@ -15531,6 +15531,29 @@
       "file": "comics/lhentai/index.js",
       "sha256": "5406502da0d1c4162e148ba0de0c771792768ac75703e61310bb5797674b6e5f",
       "category": "adult"
+    },
+    {
+      "id": "barmanga",
+      "name": "BarManga",
+      "version": "1.0.0",
+      "medium": "comics",
+      "description": "BarManga — Manga, manhwa y manhua en español",
+      "website": "https://archiviumbar.com",
+      "iconUrl": "https://archiviumbar.com/wp-content/uploads/2025/04/cropped-ms-icon-310x310-1-192x192.png",
+      "language": "es",
+      "contentRating": "mature",
+      "hosts": [
+        "archiviumbar.com",
+        "*.archiviumbar.com"
+      ],
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "reader"
+      ],
+      "sha256": "d8bcb262d60203ba2bfb7d337fd3da4c30eeb158676016b04071661a1c41c45c",
+      "category": "general"
     }
   ]
 }
