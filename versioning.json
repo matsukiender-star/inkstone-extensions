@@ -450,7 +450,7 @@
     {
       "id": "anikoto",
       "name": "Anikoto",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "medium": "anime",
       "website": "https://anikototv.bz",
       "iconUrl": "https://anikototv.to/AnikotoTheme/assets/images/favicon.png",
@@ -478,7 +478,9 @@
         "anikoto.net",
         "*.anikoto.net",
         "anikoto.cz",
-        "*.anikoto.cz"
+        "*.anikoto.cz",
+        "vidtube.site",
+        "*.vidtube.site"
       ],
       "description": "Anime\n\nCatalog・10,000+",
       "capabilities": [
@@ -491,7 +493,7 @@
       ],
       "language": "multi",
       "contentRating": "mature",
-      "sha256": "738066c0d27d7558d626e23aa6d336215d09b951fd5d25dba6674c72ce6fd8aa",
+      "sha256": "2926f7622ba77df2385c303a735ace9a53c6af959706d0e8783a4903f0b30429",
       "category": "anime"
     },
     {
@@ -1289,7 +1291,7 @@
     {
       "id": "animeav1",
       "name": "AnimeAV1",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "medium": "anime",
       "website": "https://animeav1.com",
       "iconUrl": "https://inkstone.web.app/animeav1/icon.png",
@@ -1306,7 +1308,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "c6272177091799d2dc7611ef4878391399a7b63678e5d6bdde9c1606971dcd5c",
+      "sha256": "ad2b2a0a1b4e8d1aa74ba4f2a7f7112682586601670320ee2155b45b777f2bc1",
       "category": "anime"
     },
     {
@@ -1567,7 +1569,7 @@
     {
       "id": "animemovil",
       "name": "AnimeMovil",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "medium": "anime",
       "website": "https://tvanime.tv",
       "iconUrl": "https://inkstone.web.app/animemovil/icon.png",
@@ -1587,7 +1589,7 @@
       ],
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "efa3d6942559bb49edb667164bdc055dec00dec52aad147a89ccb92809e6aac4",
+      "sha256": "3c74d1e1b12cccab08d3acc7539c8ccdba2524fb693f72e61a7109a8a2e5bc13",
       "category": "anime"
     },
     {
@@ -2055,7 +2057,7 @@
     {
       "id": "jkanime",
       "name": "JKAnime",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "medium": "anime",
       "website": "https://jkanime.net",
       "iconUrl": "https://inkstone.web.app/jkanime/icon.png",
@@ -2071,7 +2073,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "03f2b4a7fb6b3da3e11bca77d46833b726374aeb533b962cec134d8db5139f5f",
+      "sha256": "528d3b93105ae024290ac7dd7dcb0066ebfb718f45282f2b7b38960bf00e6d73",
       "category": "anime"
     },
     {
@@ -4340,6 +4342,835 @@
           ]
         }
       ],
+      "category": "movies"
+    },
+    {
+      "id": "topcomicporno",
+      "name": "TopComicPorno",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://topcomicporno.com",
+      "iconUrl": "https://inkstone.web.app/topcomicporno/icon.png",
+      "hosts": [
+        "topcomicporno.com"
+      ],
+      "description": "Comics・Doujinshi\n\nCatalog・1000+",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "adult",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "b3bfe519d40e6b8f41b2299ccc413f494d3166099e6182ba6ff294babdd7b0ab",
+      "settingsSchema": [
+        {
+          "type": "select",
+          "key": "coverQuality",
+          "label": "Cover quality",
+          "default": "standard",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low (saves data)"
+            },
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            }
+          ]
+        }
+      ],
+      "category": "adult"
+    },
+    {
+      "id": "datgarscanlation",
+      "name": "DatGarScanlation",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://datgarscanlation.blogspot.com",
+      "iconUrl": "https://inkstone.web.app/datgarscanlation/icon.png",
+      "hosts": [
+        "datgarscanlation.blogspot.com",
+        "blogger.googleusercontent.com",
+        "*.googleusercontent.com",
+        "*.bp.blogspot.com"
+      ],
+      "description": "Manga",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "da3634b551ee6c91adc271c1c03f4d630321bd1d861eca40218c00b74b80f988",
+      "category": "scans"
+    },
+    {
+      "id": "darkroomfansub",
+      "name": "DarkRoom Fansub",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://lector-darkroomfansub.blogspot.com",
+      "iconUrl": "https://inkstone.web.app/darkroomfansub/icon.png",
+      "hosts": [
+        "lector-darkroomfansub.blogspot.com",
+        "blogger.googleusercontent.com",
+        "*.googleusercontent.com",
+        "*.bp.blogspot.com"
+      ],
+      "description": "Manga・Yaoi",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "02f7ff5a475700f894c337d68f53aca931ec051b82bc0c59a9390a12180e0cb4",
+      "category": "scans"
+    },
+    {
+      "id": "jentranslation",
+      "name": "JenTranslation",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://jentranslation11.blogspot.com",
+      "iconUrl": "https://inkstone.web.app/jentranslation/icon.png",
+      "hosts": [
+        "jentranslation11.blogspot.com",
+        "blogger.googleusercontent.com",
+        "*.googleusercontent.com",
+        "*.bp.blogspot.com"
+      ],
+      "description": "Manga・BL",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "a10d2f3bd7bfe54f432e2af520439c313dfbad844f25224e71aa79422b2e1578",
+      "category": "scans"
+    },
+    {
+      "id": "kokkokuteiscankt",
+      "name": "Kokkokutei Scan KT",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://kokkokuteisukyankt.blogspot.com",
+      "iconUrl": "https://inkstone.web.app/kokkokuteiscankt/icon.png",
+      "hosts": [
+        "kokkokuteisukyankt.blogspot.com",
+        "blogger.googleusercontent.com",
+        "*.googleusercontent.com",
+        "*.bp.blogspot.com"
+      ],
+      "description": "Manga・Yuri",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "0790a725b3b5d5eefa5c7a71709318b57795fc3e16786216923e49c9d09ab770",
+      "category": "scans"
+    },
+    {
+      "id": "lectortmovip",
+      "name": "LectorTMO.vip",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://lectortmo.vip",
+      "iconUrl": "https://inkstone.web.app/lectortmovip/icon.png",
+      "hosts": [
+        "lectortmo.vip"
+      ],
+      "description": "Manga・Manhwa・Manhua\n\nCatalog・500+",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "c6fa7baeb2fc039cfc4c5ce906237adb39f4f019a7ee00a0cf558e74ab91148d",
+      "category": "general"
+    },
+    {
+      "id": "hmanga",
+      "name": "HManga",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://hmanga.asia",
+      "iconUrl": "https://inkstone.web.app/hmanga/icon.png",
+      "hosts": [
+        "hmanga.asia"
+      ],
+      "description": "Manga・Doujinshi・Hentai\n\nCatalog・7000+",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "adult",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "cab44f2b3133cddb0d058830fa69d9dcdc7394e2cedc9aec55fb0ab9b49890eb",
+      "category": "hentai"
+    },
+    {
+      "id": "comics18",
+      "name": "Comics18",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://comics18.org",
+      "iconUrl": "https://inkstone.web.app/comics18/icon.png",
+      "hosts": [
+        "comics18.org"
+      ],
+      "description": "Comics・3D・Parodies\n\nCatalog・8000+",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "adult",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "22de3ec8bcc304fc31d3749f650d7e25182bf51fd83a3ddf22a8a8827b9af25b",
+      "category": "adult"
+    },
+    {
+      "id": "lectorjpg",
+      "name": "LectorJPG",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://visorjpg.lat",
+      "iconUrl": "https://inkstone.web.app/lectorjpg/icon.png",
+      "hosts": [
+        "visorjpg.lat",
+        "api.visorjpg.lat"
+      ],
+      "description": "Manhwa・Manga・Manhua",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "0264c4855c20a19ee9f96d0ec962b414f2b0ec13bdb7e1c4a639dbca565b774f",
+      "category": "general"
+    },
+    {
+      "id": "omniscientscan",
+      "name": "OmniscientScan",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://omniscan.site",
+      "iconUrl": "https://inkstone.web.app/omniscientscan/icon.png",
+      "hosts": [
+        "omniscan.site"
+      ],
+      "description": "Manhwa・Manhua\n\nRestrictions:\n・Locked Chapters",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader",
+        "locked"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "be91c01a59331270015fd5d240c760f8ca8fff7ecd2896fdd7cf21e5df27afef",
+      "category": "scans"
+    },
+    {
+      "id": "elvosque",
+      "name": "El Vosque",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://elvosque.es",
+      "iconUrl": "https://inkstone.web.app/elvosque/icon.png",
+      "hosts": [
+        "elvosque.es"
+      ],
+      "description": "Webcomic",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "4e33738f354c491eb5881d5a0bb6c768a378de723d204a0531a2cdbac95d27f8",
+      "category": "comics"
+    },
+    {
+      "id": "enchiladascan",
+      "name": "EnchiladaScan",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://enchiladascan.github.io/enchiladaweb",
+      "iconUrl": "https://inkstone.web.app/enchiladascan/icon.png",
+      "hosts": [
+        "enchiladascan.github.io"
+      ],
+      "description": "Manga",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "85df970dd3ff1352b63e0c0a94577e07f1c8fc1c580874390cddd288224ab343",
+      "category": "scans"
+    },
+    {
+      "id": "fokascans",
+      "name": "FokaScans",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://fokascans.pages.dev",
+      "iconUrl": "https://inkstone.web.app/fokascans/icon.png",
+      "hosts": [
+        "fokascans-api.themadrefoka.workers.dev"
+      ],
+      "description": "Manga",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "daaf40147c97b9945d52d5e0f68d6842cd65aa162047854c9ae6e317a0bdbaf8",
+      "category": "scans"
+    },
+    {
+      "id": "shonensemanal",
+      "name": "Shonen Semanal",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://mangas.shonensemanal.cc",
+      "iconUrl": "https://inkstone.web.app/shonensemanal/icon.png",
+      "hosts": [
+        "mangas.shonensemanal.cc"
+      ],
+      "description": "Manga",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "03d1088fe64d9d62b64d4e077457bac82dd767d7ec82f4aa8f69117e6718fab2",
+      "category": "scans"
+    },
+    {
+      "id": "jabrascan",
+      "name": "JabraScan",
+      "version": "1.0.0",
+      "medium": "novel",
+      "website": "https://jabrascan.net",
+      "iconUrl": "https://inkstone.web.app/jabrascan/icon.png",
+      "hosts": [
+        "jabrascan.net",
+        "books.jabrascan.net"
+      ],
+      "description": "Web Novels・Light Novels\n\nChapters are PDF files",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "e8bb1be0e57ca2fc0f618031204946f55709fd5676e007a74a3dec2e0abe74dd",
+      "category": "lightnovels"
+    },
+    {
+      "id": "celestialmoon",
+      "name": "Celestial Moon",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://lecturacelestialmoon.site",
+      "iconUrl": "https://inkstone.web.app/celestialmoon/icon.png",
+      "hosts": [
+        "lecturacelestialmoon.site"
+      ],
+      "description": "Manhwa",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "01e4b89eb4bf144da78d7d0f5234de96065e77e6b6f97bd0b7b82f6711b9afc5",
+      "category": "scans"
+    },
+    {
+      "id": "noranofansub",
+      "name": "Nora no Fansub",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://www.noranofansub.com",
+      "iconUrl": "https://inkstone.web.app/noranofansub/icon.png",
+      "hosts": [
+        "www.noranofansub.com"
+      ],
+      "description": "Manga",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "04502300490a448e7644bd5aa0395d24b79fcbfc81412425987b3e8a663217fe",
+      "category": "scans"
+    },
+    {
+      "id": "leagueoflegendses",
+      "name": "League of Legends (ES)",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://universe.leagueoflegends.com/es_mx/comic/",
+      "iconUrl": "https://inkstone.web.app/leagueoflegendses/icon.png",
+      "hosts": [
+        "universe-meeps.leagueoflegends.com",
+        "universe-comics.leagueoflegends.com"
+      ],
+      "description": "Official comics・Latin American Spanish",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "3dab461f47517ebd99ee17d138afaaf1fa5eeb92183651dfa44ac8b065253aa0",
+      "category": "comics"
+    },
+    {
+      "id": "xkcdes",
+      "name": "xkcd (ES)",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://es.xkcd.com",
+      "iconUrl": "https://inkstone.web.app/xkcdes/icon.png",
+      "hosts": [
+        "es.xkcd.com"
+      ],
+      "description": "Webcomic",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "dc3856d294de4371193b680c3b342bf26f76fb73292a4f67d94b482af227d48c",
+      "category": "comics"
+    },
+    {
+      "id": "onepiecefans",
+      "name": "One Piece Fans",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://one-piece-fans2.com",
+      "iconUrl": "https://inkstone.web.app/onepiecefans/icon.png",
+      "hosts": [
+        "one-piece-fans2.com"
+      ],
+      "description": "One Piece・Several Spanish scanlators",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "937900aad49863c70c6d47ec2bc5f4e8df291b9076dd9d73816aab038577651e",
+      "category": "scans"
+    },
+    {
+      "id": "d9comicses",
+      "name": "D9 Comics (ES)",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://d9comics.com",
+      "iconUrl": "https://inkstone.web.app/d9comicses/icon.png",
+      "hosts": [
+        "d9comics.com"
+      ],
+      "description": "Comics\n\nRestrictions:\n・Locked Chapters",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader",
+        "locked"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "3f97b21a213a8d69cc3ae8e957ef0ea76086ecd611c470e261d3bf3cbf812df1",
+      "category": "comics"
+    },
+    {
+      "id": "saycomices",
+      "name": "SayComic (ES)",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://saycomic.com/es",
+      "iconUrl": "https://inkstone.web.app/saycomices/icon.png",
+      "hosts": [
+        "saycomic.com"
+      ],
+      "description": "Manhwa・Manhua\n\nRestrictions:\n・Locked Chapters\n・Rate Limit",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader",
+        "locked"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "f34b8205421ddef5c685b9c42237434c4244616a7bc738b9f974a6e970f7c1a8",
+      "category": "manhwa"
+    },
+    {
+      "id": "nanaseproject",
+      "name": "NanaseProject (LMTO)",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://nanaseproject.com",
+      "iconUrl": "https://inkstone.web.app/nanaseproject/icon.png",
+      "hosts": [
+        "nanaseproject.com"
+      ],
+      "description": "Manga・Manhwa・Manhua\n\nCatalog・900+",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "1b3e4dba5264f2142c156959dea8e9932cd8aec1d9a8355d1bce7f1d4e12b83d",
+      "category": "general"
+    },
+    {
+      "id": "gutenbergeses",
+      "name": "Project Gutenberg (ES)",
+      "version": "1.0.0",
+      "medium": "novel",
+      "website": "https://www.gutenberg.org",
+      "iconUrl": "https://inkstone.web.app/gutenbergeses/icon.png",
+      "hosts": [
+        "www.gutenberg.org"
+      ],
+      "description": "Public domain books in Spanish\n\nCatalog・900+",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "5cf440d837cbde2ee3385b4e965594d4e19359491ef807e05b986999db808927",
+      "category": "books"
+    },
+    {
+      "id": "novelaschafas",
+      "name": "Novelas Chafas",
+      "version": "1.0.0",
+      "medium": "comics",
+      "website": "https://novelasmaschafas.blogspot.com",
+      "iconUrl": "https://inkstone.web.app/novelaschafas/icon.png",
+      "hosts": [
+        "novelasmaschafas.blogspot.com"
+      ],
+      "description": "Manhwa・Manga",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "reader"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "5ce96d7a9593f88de23acad68e7c7cbef21dce49ab627d190d9f2d83bb170a19",
+      "category": "scans"
+    },
+    {
+      "id": "lacartoons",
+      "name": "LACartoons",
+      "version": "1.0.0",
+      "medium": "anime",
+      "website": "https://www.lacartoons.com",
+      "iconUrl": "https://inkstone.web.app/lacartoons/icon.png",
+      "hosts": [
+        "www.lacartoons.com",
+        "ok.ru"
+      ],
+      "description": "Western・Cartoons in Latin Spanish",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "videos"
+      ],
+      "language": "es",
+      "contentRating": "safe",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "70945b0309d581dd79a65993046521313902208bc2b4ca21a5b5aa9384d8cbc0",
+      "category": "movies"
+    },
+    {
+      "id": "flixlatam",
+      "name": "FlixLatam",
+      "version": "1.0.0",
+      "medium": "anime",
+      "website": "https://flixlatam.com",
+      "iconUrl": "https://inkstone.web.app/flixlatam/icon.png",
+      "hosts": [
+        "flixlatam.com",
+        "embed69.org"
+      ],
+      "description": "Western・Movies・Series・Anime in Latin Spanish\n\nCatalog・3000+",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "videos"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "4b4e524fd61bb9ee96868d1861897aaf67225b4d77ca29fa1e76ef2371b32ea6",
+      "category": "movies"
+    },
+    {
+      "id": "serieskao",
+      "name": "SeriesKao",
+      "version": "1.0.0",
+      "medium": "anime",
+      "website": "https://serieskao.top",
+      "iconUrl": "https://inkstone.web.app/serieskao/icon.png",
+      "hosts": [
+        "serieskao.top",
+        "embed69.org"
+      ],
+      "description": "Western・Series・Movies・Anime in Latin Spanish",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "videos"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "77206520a808f0e63cbd9146e4b9f02cd13617c508824c37fbfe40c3e46b8cd7",
+      "category": "movies"
+    },
+    {
+      "id": "animenix",
+      "name": "Animenix",
+      "version": "1.0.0",
+      "medium": "anime",
+      "website": "https://animenix.com",
+      "iconUrl": "https://inkstone.web.app/animenix/icon.png",
+      "hosts": [],
+      "description": "Anime・Subtitled in Spanish",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "videos"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "604d8db953ec3f54c6c13b8d989e68a8607051b9b42d8cccc9836d22e476ce54",
+      "category": "anime"
+    },
+    {
+      "id": "seriesmetro",
+      "name": "SeriesMetro",
+      "version": "1.0.0",
+      "medium": "anime",
+      "website": "https://www3.seriesmetro.net",
+      "iconUrl": "https://inkstone.web.app/seriesmetro/icon.png",
+      "hosts": [],
+      "description": "Western・Series・Movies in Latin Spanish",
+      "capabilities": [
+        "browse",
+        "search",
+        "details",
+        "chapters",
+        "videos"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "1d3914e847d2a4aa0af33b78ab306af206a1ca85476ecdd7630447aac16831e4",
+      "category": "movies"
+    },
+    {
+      "id": "locopelis",
+      "name": "LocoPelis",
+      "version": "1.0.0",
+      "medium": "anime",
+      "website": "https://www.locopelis.com",
+      "iconUrl": "https://inkstone.web.app/locopelis/icon.png",
+      "hosts": [
+        "www.locopelis.com"
+      ],
+      "description": "Western・Movies in Latin Spanish",
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "details",
+        "chapters",
+        "videos"
+      ],
+      "language": "es",
+      "contentRating": "mature",
+      "author": "matsukiender-star",
+      "authorUrl": "https://github.com/matsukiender-star",
+      "sha256": "7a984b0ab689a7e33545c4f4c914161989645a74891666611d22618612978669",
       "category": "movies"
     },
     {
