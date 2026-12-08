@@ -7654,7 +7654,7 @@
     {
       "id": "monoschinos",
       "name": "MonosChinos",
-      "version": "1.0.9",
+      "version": "1.0.11",
       "medium": "anime",
       "website": "https://monoschinos.st",
       "iconUrl": "https://inkstone.web.app/monoschinos/icon.png",
@@ -7676,7 +7676,11 @@
         "ok.ru",
         "*.ok.ru",
         "yourupload.com",
-        "www.yourupload.com"
+        "www.yourupload.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime\n\nCatalog・4,000+\n\nRestrictions:\n・Cloudflare Checks",
       "capabilities": [
@@ -9084,7 +9088,7 @@
     {
       "id": "animejl",
       "name": "AnimeJL",
-      "version": "1.0.17",
+      "version": "1.0.19",
       "medium": "anime",
       "website": "https://www.anime-jl.net",
       "iconUrl": "https://inkstone.web.app/animejl/icon.png",
@@ -9160,7 +9164,9 @@
         "sendvid.com",
         "*.sendvid.com",
         "caseyseemavoid.com",
-        "uqload.net"
+        "uqload.net",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime・Donghua・Hentai\n\nCatalog・2,000+\n\nRestrictions:\n・Rate Limit",
       "capabilities": [
@@ -9769,7 +9775,7 @@
     {
       "id": "katanime",
       "name": "Katanime",
-      "version": "1.0.10",
+      "version": "1.0.12",
       "medium": "anime",
       "website": "https://katanime.net",
       "iconUrl": "https://inkstone.web.app/katanime/icon.png",
@@ -9798,7 +9804,11 @@
         "mp4upload.com",
         "www.mp4upload.com",
         "shannoncoldalready.com",
-        "ashleyhardat.com"
+        "ashleyhardat.com",
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime\n\nCatalog・3,000+",
       "capabilities": [
@@ -10309,7 +10319,7 @@
     {
       "id": "veranimes",
       "name": "VerAnimes",
-      "version": "1.0.13",
+      "version": "1.0.14",
       "medium": "anime",
       "website": "https://wwv.veranimes.net",
       "iconUrl": "https://inkstone.web.app/veranimes/icon.png",
@@ -10339,7 +10349,9 @@
         "ashleyhardat.com",
         "arianathankspecial.com",
         "caseyseemavoid.com",
-        "*.caseyseemavoid.com"
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ],
       "description": "Anime\n\nCatalog・6,000+",
       "capabilities": [
@@ -15489,7 +15501,7 @@
     {
       "id": "animacerieslatino",
       "name": "Animaceries Latino",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "medium": "anime",
       "website": "https://veramericandadlatino.blogspot.com",
       "description": "Western・Cartoons\n\nCatalog・4\n\nRestrictions:\n・Cloudflare Checks",
@@ -15522,6 +15534,12 @@
             }
           ]
         }
+      ],
+      "hosts": [
+        "caseyseemavoid.com",
+        "*.caseyseemavoid.com",
+        "loritrainingstate.com",
+        "*.loritrainingstate.com"
       ]
     },
     {
