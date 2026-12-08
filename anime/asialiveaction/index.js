@@ -350,7 +350,10 @@ class Source {
       url = `${SITE}/navegacion/?pagina=${page}`;
     }
 
-    const html = await this.get(url).catch(() => '');
+    const html = await this.get(url).catch((e) => {
+      if (e && e.kind === 'challenge') throw e;
+      return '';
+    });
     if (!html) return { results: [] };
 
     const $ = cheerio.load(html);
@@ -641,8 +644,8 @@ class Source {
       return { url: stream.startsWith('/') ? `https://${host}${stream}` : stream, quality: tag(label), server: label, headers: { Referer: origin } };
     }
     if (isTape) {
-      const part = /document\.getElementById\('(?:norobot|robot)link'\)\.innerHTML\s*=\s*'([^']+)'\s*\+\s*\('([^']+)'\)\.substring\((\d+)\)/.exec(html);
-      return part ? { url: `https:${part[1]}${part[2].substring(+part[3])}`, type: 'mp4', quality: tag('StreamTape'), server: 'StreamTape', headers: { Referer: origin } } : null;
+      const part = streamtapeAddress(html);
+      return part ? { url: part, type: 'mp4', quality: tag('StreamTape'), server: 'StreamTape', headers: { Referer: origin } } : null;
     }
     if (isUqload) {
       const code = (typeof unpack === 'function' ? unpack(html) : '') || html;
@@ -650,13 +653,13 @@ class Source {
       return src ? { url: src[1], quality: tag('Uqload'), server: 'Uqload', headers: { Referer: origin } } : null;
     }
     if (isMp4) {
-      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html);
+      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html) || /<video[^>]*\ssrc="(https?:[^"]+\.mp4[^"]*)"/.exec(html);
       return src ? { url: src[1], quality: tag('Mp4Upload'), server: 'Mp4Upload', headers: { Referer: origin } } : null;
     }
     if (isMixDrop) {
       const code = (typeof unpack === 'function' ? unpack(html) : '') || html;
       const wurl = /MDCore\.wurl\s*=\s*"([^"]+)"/.exec(code);
-      return wurl ? { url: wurl[1].replace(/^\/\//, 'https://'), quality: tag('MixDrop'), server: 'MixDrop', headers: { Referer: origin } } : null;
+      return wurl ? { url: wurl[1].replace(/^\/\//, 'https://'), quality: tag('MixDrop'), server: 'MixDrop', headers: { ...BROWSER, Referer: origin } } : null;
     }
     if (isDood) {
       const pass = /\/pass_md5\/([^']+)'/.exec(html);

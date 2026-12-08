@@ -318,6 +318,16 @@ function collapseSeasons(page, request) {
   return results === page.results ? page : Object.assign({}, page, { results });
 }
 
+function streamtapeAddress(html) {
+  const pattern = /getElementById\('robotlink'\)\.innerHTML\s*=\s*(['"])([^'"]*)\1\s*\+\s*(?:''\s*\+\s*)?\(\s*(['"])([^'"]+)\3\s*\)((?:\.substring\(\d+\))+)/g;
+  let tape = null;
+  let found;
+  while ((found = pattern.exec(html))) tape = found;
+  if (!tape) return '';
+  const cut = (tape[5].match(/\d+/g) || []).reduce((sum, n) => sum + Number(n), 0);
+  return (tape[2] + tape[4].slice(cut)).replace(/^\/\//, 'https://');
+}
+
 class Source {
   constructor() {
     this.requests = App.createRequestManager({ rateLimit: { requestsPerSecond: 4 } });
@@ -497,11 +507,8 @@ class Source {
       return { url: stream.startsWith('/') ? `https://${host}${stream}` : stream, quality: label, server: label, headers: { Referer: origin } };
     }
     if (isTape) {
-      const part = /document\.getElementById\('(?:norobot|robot)link'\)\.innerHTML\s*=\s*'([^']+)'\s*\+\s*\('([^']+)'\)\.substring\((\d+)\)/.exec(html);
-      if (part) return { url: `https:${part[1]}${part[2].substring(+part[3])}`, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } };
-      const link = /getElementById\('(?:no)?robotlink'\)\.innerHTML\s*=\s*'[^']*'\s*\+\s*\('([^']+)'\)/.exec(html);
-      const query = link && link[1].split('?')[1];
-      return query ? { url: `https://${host}/get_video?${query}&stream=1`, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } } : null;
+      const address = streamtapeAddress(html);
+      return address ? { url: address, type: 'mp4', quality: 'StreamTape', server: 'StreamTape', headers: { Referer: origin } } : null;
     }
     if (isUqload) {
       const code = unpack(html) || html;
@@ -509,7 +516,7 @@ class Source {
       return src ? { url: src[1], quality: 'Uqload', server: 'Uqload', headers: { Referer: origin } } : null;
     }
     if (isMp4) {
-      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html);
+      const src = /src\s*:\s*"([^"]+\.mp4[^"]*)"/.exec(html) || /<video[^>]*\ssrc="(https?:[^"]+\.mp4[^"]*)"/.exec(html);
       return src ? { url: src[1], quality: 'Mp4Upload', server: 'Mp4Upload', headers: { Referer: origin } } : null;
     }
     if (isMixDrop) {

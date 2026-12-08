@@ -166,6 +166,16 @@ function toResult(post) {
   return { mangaId: idOf(post), title: post.title, image: poster(post.images), medium: 'anime' };
 }
 
+function streamtapeAddress(html) {
+  const pattern = /getElementById\('robotlink'\)\.innerHTML\s*=\s*(['"])([^'"]*)\1\s*\+\s*(?:''\s*\+\s*)?\(\s*(['"])([^'"]+)\3\s*\)((?:\.substring\(\d+\))+)/g;
+  let tape = null;
+  let found;
+  while ((found = pattern.exec(html))) tape = found;
+  if (!tape) return '';
+  const cut = (tape[5].match(/\d+/g) || []).reduce((sum, n) => sum + Number(n), 0);
+  return (tape[2] + tape[4].slice(cut)).replace(/^\/\//, 'https://');
+}
+
 class Source {
   constructor() {
     this.requests = App.createRequestManager({ rateLimit: { requestsPerSecond: 4 } });
@@ -348,8 +358,8 @@ class Source {
       const stream = hls[1].replace(/\\\//g, '/');
       return [{ url: stream.startsWith('/') ? `https://${host}${stream}` : stream, quality, server: embed.server || host, headers: { ...VIDEO_HEADERS, Referer: origin } }];
     }
-    const tape = /document\.getElementById\('(?:norobot|robot)link'\)\.innerHTML\s*=\s*'([^']+)'\s*\+\s*\('([^']+)'\)\.substring\((\d+)\)/.exec(html);
-    if (tape) return [{ url: `https:${tape[1]}${tape[2].substring(+tape[3])}`, quality, server: 'StreamTape', headers: { ...VIDEO_HEADERS, Referer: origin } }];
+    const tape = streamtapeAddress(html);
+    if (tape) return [{ url: tape, type: 'mp4', quality, server: 'StreamTape', headers: { ...VIDEO_HEADERS, Referer: origin } }];
     return null;
   }
 
