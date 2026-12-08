@@ -15570,6 +15570,28 @@
       "language": "en",
       "contentRating": "mature",
       "sha256": "62edd023ce5113180f78d26c9aed076ed75f6c4ffae214ca4377a2c20e0f8980"
+    },
+    {
+      "id": "barmanga",
+      "name": "BarManga",
+      "version": "1.0.0",
+      "medium": "comics",
+      "description": "BarManga — Manga, manhwa y manhua en español",
+      "website": "https://archiviumbar.com",
+      "iconUrl": "https://archiviumbar.com/wp-content/uploads/2025/04/cropped-ms-icon-310x310-1-192x192.png",
+      "language": "es",
+      "contentRating": "mature",
+      "hosts": [
+        "archiviumbar.com",
+        "*.archiviumbar.com"
+      ],
+      "capabilities": [
+        "browse",
+        "search",
+        "genres",
+        "reader"
+      ],
+      "sha256": "d8bcb262d60203ba2bfb7d337fd3da4c30eeb158676016b04071661a1c41c45c"
     }
   ]
 }
