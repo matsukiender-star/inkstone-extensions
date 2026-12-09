@@ -5341,7 +5341,7 @@
     {
       "id": "mangacrab",
       "name": "MangaCrab",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://es.mangacrab.org",
       "iconUrl": "https://inkstone.web.app/mangacrab/icon.png",
@@ -5349,7 +5349,7 @@
         "es.mangacrab.org",
         "mangacrab.org"
       ],
-      "description": "Manhwa・Manhua・Manga\n\nCatalog・1,100+\n\nRestrictions:\n・Rate Limit\n・Locked Chapters",
+      "description": "Manhwa・Manhua・Manga\n\nCatalog・1,000+\n\nRestrictions:\n・Rate Limit\n・Locked Chapters",
       "capabilities": [
         "browse",
         "search",
@@ -5362,8 +5362,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "file": "comics/mangacrab/index.js",
-      "sha256": "a4f94bd80e6f8cf0460190b1935b65335fd669269951a9b42106d2fbc196b125",
+      "sha256": "56784d9c7281970c05bebe3bd68cfb90ab93a107817c853c220ceacc61686a0f",
       "category": "scans"
     },
     {

@@ -1,5 +1,6 @@
 const SITE_BASE = 'https://es.mangacrab.org';
 const API_BASE = `${SITE_BASE}/api/mv`;
+const MV_CLIENT = 'DxzbLXG57gF3k8tV';
 const UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
@@ -240,7 +241,8 @@ class Source {
     const response = await this.requests.schedule(App.createRequest({
       url,
       method: 'GET',
-      headers: { 'User-Agent': UA, Accept: 'application/json', Referer: SITE_BASE + '/' },
+      headers: { 'User-Agent': UA, Accept: 'application/json', Referer: SITE_BASE + '/', 'x-mv-client': MV_CLIENT,
+        'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' },
     }));
     if (response.status < 200 || response.status >= 300) throw new Error(`MangaCrab HTTP ${response.status}`);
     return JSON.parse(response.data);
