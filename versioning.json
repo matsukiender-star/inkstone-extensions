@@ -15803,7 +15803,7 @@
         "es.mangacrab.org",
         "mangacrab.org"
       ],
-      "description": "Manhwa・Manhua・Manga\n\nCatalog・1,100+\n\nRestrictions:\n・Rate Limit\n・Locked Chapters",
+      "description": "Manhwa・Manhua・Manga\n\nCatalog・1,000+\n\nRestrictions:\n・Rate Limit\n・Locked Chapters",
       "capabilities": [
         "browse",
         "search",
@@ -15816,7 +15816,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "30feac1c9a6c9839ca5560b80c701ca167d74bdacaf99a8daa7d950b8e9548dc"
+      "sha256": "56784d9c7281970c05bebe3bd68cfb90ab93a107817c853c220ceacc61686a0f"
     }
   ]
 }

@@ -241,7 +241,8 @@ class Source {
     const response = await this.requests.schedule(App.createRequest({
       url,
       method: 'GET',
-      headers: { 'User-Agent': UA, Accept: 'application/json', Referer: SITE_BASE + '/', 'x-mv-client': MV_CLIENT },
+      headers: { 'User-Agent': UA, Accept: 'application/json', Referer: SITE_BASE + '/', 'x-mv-client': MV_CLIENT,
+        'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Dest': 'empty' },
     }));
     if (response.status < 200 || response.status >= 300) throw new Error(`MangaCrab HTTP ${response.status}`);
     return JSON.parse(response.data);
