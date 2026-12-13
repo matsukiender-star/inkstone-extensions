@@ -216,11 +216,17 @@ just blank in the UI, which is much harder to debug than a crash.
   year: '2026',           // optional: shown with the first tag when the pointer is on a landscape card
   photos: [{ url: 'https://…', kind: 'still' | 'poster' }],   // optional, on mangaInfo: a Photos rail on the title's page
   related: [{ mangaId, title, image, year }],                  // optional, on mangaInfo: More Like This, titles of the same source
+  trailer: 'https://…/master.m3u8',                            // optional, on mangaInfo of a video source: a short clip of the title
 }
 ```
 
 `logo` and `backdrop` are https addresses that load with no header. Send both or neither: a card with
 only one stays a poster. (Boundless Player, 2026-11-12; other readers ignore them.)
+
+`trailer` is an https address of an HLS master (`.m3u8`) or an MP4 that opens with no header: the clip the site itself loops behind a
+title, which ARY Plus sends. The Boundless Player plays it silent in the Mac hero and hover card in place of the first episode, and
+falls back to the episode when there is none. Leave it out when the site has only a YouTube link or a Matroska file. (Boundless Player,
+2026-12-11, in the next build; other readers ignore it.)
 
 The app reads `mangaId`, `title`, `image`, `desc` or `summary`, `tags`, `chapters`, `completed`,
 `publisher`, `status`, `ageRating`, `medium`, `author`, `rating`, `volumesId`, and `referer` or
@@ -419,8 +425,10 @@ that does not know a tag, or the field, ignores it, and a source without `tags` 
 - Set `hentai` or `explicit` only for what you saw on the site, and give the source `contentRating: "adult"`
   (`npm run hash` refuses `hentai` or `explicit` on any other rating). They label the source; a source
   that mixes regular and explicit titles still rates the explicit ones one by one with `ageRating`.
-- The two exclusive tags are the maintainers' call, because they decide which app lists a source. Leave
-  them off in a pull request. A source never carries both.
+- A source that exists only for explicit content (hentai or other explicit material is its whole purpose, not a catalog that mixes regular and explicit titles) must carry `sumizuri-exclusive` next to `hentai`
+  or `explicit`, so the Boundless apps do not list it.
+- Apart from that rule, the two exclusive tags are the maintainers' call, because they decide which app
+  lists a source. Leave them off in a pull request. A source never carries both.
 - `tags` is read from the manifest, so changing it needs a version bump like any other manifest change.
 
 ### Settings: the optional `settingsSchema` field
