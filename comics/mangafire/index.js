@@ -1,6 +1,8 @@
 const SITE_BASE = 'https://mangafire.to';
 const ALL_CONTENT_RATINGS = 'safe,suggestive,erotica,pornographic';
 const PAGE_SIZE = 30;
+const TRENDING_LIMIT = 60;
+const TRENDING_SKIP_PAGES = 4;
 const VOLUMES_SUFFIX = '~volumes';
 const CHECK_MARK = 'MF_SECURITY_CHECK';
 
@@ -294,6 +296,18 @@ function __mfHero() {
     for (var k = 0; k < links.length; k++) names.push(links[k].textContent.replace(/\s+/g, ' ').trim());
     credits.push({ label: __mfText(creditNodes[j], '.hero__label'), names: names });
   }
+  var alts = [];
+  var altNode = hero.querySelector('.hero__alt-text');
+  if (altNode) {
+    var altCopy = altNode.cloneNode(true);
+    var seps = altCopy.querySelectorAll('.hero__alt-separator');
+    for (var s = 0; s < seps.length; s++) seps[s].textContent = '\n';
+    var altLines = altCopy.textContent.split('\n');
+    for (var a = 0; a < altLines.length; a++) {
+      var alt = altLines[a].replace(/\s+/g, ' ').trim();
+      if (alt && alts.indexOf(alt) === -1) alts.push(alt);
+    }
+  }
   var groups = [];
   var groupNodes = document.querySelectorAll('.chip-group');
   for (var g = 0; g < groupNodes.length; g++) {
@@ -316,6 +330,7 @@ function __mfHero() {
     synopsisHtml: synopsis ? synopsis.innerHTML : '',
     groups: groups,
     tabs: tabs,
+    alts: alts,
   };
 }
 
@@ -327,8 +342,10 @@ function __mfRows() {
     if (!a) continue;
     var id = ((a.getAttribute('href') || '').split('/chapter/')[1] || '').split(/[?#\/]/)[0];
     if (!id) continue;
+    var flag = a.querySelector('img.flag');
     out.push({
       id: id,
+      flag: flag ? ((flag.getAttribute('src') || '').split('/').pop() || '').split('.')[0] : '',
       label: __mfText(rows[i], '.chapter__label'),
       vol: __mfText(rows[i], '.chapter__vol'),
       name: __mfText(rows[i], '.chapter__name'),
@@ -344,7 +361,8 @@ function __mfVolumeCards() {
   for (var i = 0; i < cards.length; i++) {
     var id = ((cards[i].getAttribute('href') || '').split('/volume/')[1] || '').split(/[?#\/]/)[0];
     if (!id) continue;
-    out.push({ id: id, title: __mfText(cards[i], '.card__title') });
+    var img = cards[i].querySelector('img.card__img');
+    out.push({ id: id, title: __mfText(cards[i], '.card__title'), cover: img ? img.getAttribute('src') || '' : '' });
   }
   return out;
 }
@@ -352,7 +370,8 @@ function __mfVolumeCards() {
 async function __mfTitle(args) {
   await __mfWait(
     function () {
-      return document.querySelector('.hero .hero__title');
+      var node = document.querySelector('.hero .hero__title');
+      return node && node.textContent.trim() ? node : null;
     },
     30000,
     'title page'
@@ -381,6 +400,7 @@ async function __mfTitle(args) {
   }
   var volumes = null;
   var volumePages = 0;
+  var volumesComplete = false;
   if (args.volumes !== 'none') {
     var tabNodes = document.querySelectorAll('.section-tabs__item');
     var volumeTab = null;
@@ -391,20 +411,23 @@ async function __mfTitle(args) {
       volumeTab.click();
       var firstVolumes = await __mfUntil(function () {
         return __mfVolumeCards().length ? true : null;
-      }, 6000);
+      }, args.volumes === 'walk' ? 6000 : 2500);
       if (!firstVolumes) {
         volumes = [];
+        volumesComplete = args.volumes === 'walk';
       } else if (args.volumes === 'walk') {
         var walkedVolumes = await __mfWalk(__mfVolumeCards, args.budgetMs);
         volumes = walkedVolumes.items;
         volumePages = walkedVolumes.pages;
+        volumesComplete = true;
       } else {
         volumes = __mfVolumeCards();
         volumePages = 1;
+        volumesComplete = !__mfPagerTarget(2);
       }
     }
   }
-  return { hero: hero, chapters: chapters, chapterPages: chapterPages, volumes: volumes, volumePages: volumePages };
+  return { hero: hero, chapters: chapters, chapterPages: chapterPages, volumes: volumes, volumePages: volumePages, volumesComplete: volumesComplete };
 }
 
 async function __mfReader() {
@@ -462,6 +485,22 @@ async function __mfReader() {
       collect();
       if (total && !missing(total).length) break;
     }
+  }
+  var strip = document.querySelectorAll('.reader-page');
+  if (strip.length && (!total || missing(total).length)) {
+    if (!total) total = strip.length;
+    for (var k = 0; k < strip.length; k++) {
+      collect();
+      var at = parseInt(strip[k].getAttribute('data-index') || '', 10);
+      var number = isNaN(at) ? k + 1 : at + 1;
+      if (found[number]) continue;
+      strip[k].scrollIntoView({ block: 'center' });
+      await __mfUntil(function () {
+        collect();
+        return found[number] ? true : null;
+      }, 2000);
+    }
+    collect();
   }
   var count = total || highest();
   var gone = missing(count);
@@ -624,6 +663,36 @@ function splitId(mangaId) {
     : { base: id, volumes: false };
 }
 
+const FLAG_LANGUAGES = { gb: 'en', us: 'en', fr: 'fr', br: 'pt-br' };
+
+function languageOf(row) {
+  const flag = String(row.flag || '').toLowerCase();
+  return FLAG_LANGUAGES[flag] || flag || undefined;
+}
+
+function wantedLanguages() {
+  const raw = App.getSourceSetting('chapterLanguages');
+  const text = raw === undefined || raw === null ? '' : String(raw).trim();
+  let list = [];
+  if (text.charAt(0) === '[') {
+    try {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (e) {
+      list = [];
+    }
+  } else {
+    list = text.split(',');
+  }
+  const codes = [];
+  for (const value of list) {
+    if (typeof value !== 'string') continue;
+    const code = value.trim().toLowerCase();
+    if (code && !codes.includes(code)) codes.push(code);
+  }
+  return !codes.length || codes.includes('all') ? null : codes;
+}
+
 function toChapter(row, now) {
   const number = numberOf(row.label);
   const volume = numberOf(row.vol);
@@ -636,17 +705,21 @@ function toChapter(row, now) {
   const time = relativeTime(row.time, now);
   if (time !== undefined) chapter.time = time;
   if (volume !== undefined) chapter.volume = String(volume);
+  const language = languageOf(row);
+  if (language !== undefined) chapter.language = language;
   return chapter;
 }
 
 function toVolumeChapter(card) {
   const number = numberOf(card.title);
-  return {
+  const chapter = {
     id: card.id,
     chapterId: card.id,
     name: card.title || (number !== undefined ? `Volume ${number}` : 'Volume'),
     number: number !== undefined ? number : 0,
   };
+  if (/^https?:\/\//.test(card.cover || '')) chapter.thumbnail = card.cover;
+  return chapter;
 }
 
 function toDetails(hero, base, asVolumes) {
@@ -683,6 +756,9 @@ function toDetails(hero, base, asVolumes) {
     webURL: `${SITE_BASE}/title/${base}`,
     medium: 'comics',
   };
+  const mainTitle = String(hero.title || '').toLowerCase();
+  const alts = (hero.alts || []).filter((name) => name.toLowerCase() !== mainTitle).slice(0, 30);
+  if (alts.length) info.altTitles = alts;
   return info;
 }
 
@@ -715,6 +791,7 @@ class Source {
     this._readers = new Map();
     this._tags = null;
     this._requests = null;
+    this._trendingShown = new Set();
   }
 
   getSourceFeeds() {
@@ -843,11 +920,7 @@ class Source {
       );
     }
 
-    if (!query) {
-      const json = await this.requestJSON(`${SITE_BASE}/api/top-titles?type=trending&days=7&limit=30`);
-      const items = Array.isArray(json && json.items) ? json.items : [];
-      return { results: items.map((item) => trendingToPartialManga(item)) };
-    }
+    if (!query) return this._trending(page);
 
     return this._listing(
       `${SITE_BASE}/browse?keyword=${encodeURIComponent(query)}&sort=relevance:desc&page=${page}&content_rating=${ALL_CONTENT_RATINGS}`,
@@ -855,11 +928,34 @@ class Source {
     );
   }
 
+  async _trending(page) {
+    if (page === 1) {
+      const json = await this.requestJSON(`${SITE_BASE}/api/top-titles?type=trending&days=7&limit=${TRENDING_LIMIT}`);
+      const items = Array.isArray(json && json.items) ? json.items : [];
+      const results = items.map((item) => trendingToPartialManga(item));
+      this._trendingShown = new Set(results.map((r) => r.mangaId));
+      return { results, metadata: results.length ? { page: 2 } : undefined };
+    }
+    let next = page;
+    for (let tries = 0; tries < TRENDING_SKIP_PAGES; tries++) {
+      const listed = await this._listing(
+        `${SITE_BASE}/browse?sort=trending:desc&page=${next - 1}&content_rating=${ALL_CONTENT_RATINGS}`,
+        next - 1
+      );
+      const results = listed.results.filter((r) => !this._trendingShown.has(r.mangaId));
+      results.forEach((r) => this._trendingShown.add(r.mangaId));
+      const metadata = listed.metadata ? { page: next + 1 } : undefined;
+      if (results.length || !metadata) return { results, metadata };
+      next += 1;
+    }
+    return { results: [], metadata: undefined };
+  }
+
   _title(base, mode) {
     const args = {
       budgetMs: TITLE_WALK_BUDGET_MS,
       chapters: mode === 'chapters',
-      volumes: mode === 'volumes' ? 'walk' : mode === 'details' ? 'probe' : 'none',
+      volumes: mode === 'volumes' ? 'walk' : 'probe',
     };
     return this._memo(this._titles, `${base}|${mode}`, TITLE_TTL_MS, TITLE_MAX, () =>
       this._pageTwice(`${SITE_BASE}/title/${encodeURIComponent(base)}`, '__mfTitle', args, TITLE_TIMEOUT_MS).then((value) => {
@@ -869,24 +965,43 @@ class Source {
     );
   }
 
+  _recent(base, mode) {
+    const hit = this._titles.get(`${base}|${mode}`);
+    return hit && Date.now() - hit.at < TITLE_TTL_MS ? hit.promise.catch(() => null) : null;
+  }
+
+  async _reuse(base, modes, usable) {
+    for (const mode of modes) {
+      const recent = this._recent(base, mode);
+      const value = recent && (await recent);
+      if (value && usable(value)) return value;
+    }
+    return null;
+  }
+
   async getMangaDetails(mangaId) {
     const id = splitId(mangaId);
-    const loaded = await this._title(id.base, 'details');
+    const loaded = (await this._reuse(id.base, ['chapters', 'volumes'], () => true)) || (await this._title(id.base, 'details'));
     const info = toDetails(loaded.hero, id.base, id.volumes);
-    if (loaded.volumes && loaded.volumes.length) info.volumesId = id.base + VOLUMES_SUFFIX;
+    if (loaded.volumes && (loaded.volumes.length || !loaded.volumesComplete)) info.volumesId = id.base + VOLUMES_SUFFIX;
     return { mangaInfo: info };
   }
 
   async getChapters(mangaId) {
     const id = splitId(mangaId);
     if (id.volumes) {
-      const loaded = await this._title(id.base, 'volumes');
+      const loaded =
+        (await this._reuse(id.base, ['details', 'chapters'], (v) => v.volumes && v.volumesComplete)) || (await this._title(id.base, 'volumes'));
       if (!loaded.volumes) throw new Error('MangaFire volumes failed: the title page has no Volumes tab');
       return loaded.volumes.map((card) => toVolumeChapter(card));
     }
     const loaded = await this._title(id.base, 'chapters');
     const now = Date.now();
-    return (loaded.chapters || []).map((row) => toChapter(row, now));
+    const wanted = wantedLanguages();
+    const chapters = (loaded.chapters || []).map((row) => toChapter(row, now));
+    if (!wanted) return chapters;
+    const kept = chapters.filter((c) => c.language === undefined || wanted.includes(c.language));
+    return kept.length ? kept : chapters;
   }
 
   async getChapterDetails(mangaId, chapterId) {
