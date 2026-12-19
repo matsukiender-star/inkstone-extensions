@@ -1392,7 +1392,7 @@
     {
       "id": "lelscans",
       "name": "Lelscans",
-      "version": "1.1.3",
+      "version": "1.2.0",
       "medium": "comics",
       "website": "https://lelscan.net",
       "iconUrl": "https://inkstone.web.app/lelscans/icon.png",
@@ -1406,7 +1406,7 @@
       ],
       "language": "fr",
       "contentRating": "safe",
-      "sha256": "49bee32e0096153a51fde7f0aa4e04690033461d614832de5b10fbef37edfc45"
+      "sha256": "4bd138dfb692526f38a89afb9fb7ef781de9c315f51ce7578ce07c6ed1685c9f"
     },
     {
       "id": "globalcomix",
@@ -1449,9 +1449,9 @@
     {
       "id": "animesama",
       "name": "Anime-Sama",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "medium": "comics",
-      "website": "https://anime-sama.to",
+      "website": "https://anime-sama.tv",
       "iconUrl": "https://inkstone.web.app/animesama/icon.png",
       "description": "Manga・Manhwa・Manhua",
       "capabilities": [
@@ -1464,7 +1464,7 @@
       ],
       "language": "fr",
       "contentRating": "mature",
-      "sha256": "08c4ba40a0f9bfa1631220d25731dd9516e2af0df35c9ca440f035979466fb6c"
+      "sha256": "b8cb5cc64d712abe26785b7b9de18d27c401dc09849e715ba434c66688ac1a9c"
     },
     {
       "id": "cmanga",
@@ -2568,7 +2568,7 @@
     {
       "id": "mangafire",
       "name": "MangaFire",
-      "version": "1.8.0",
+      "version": "1.9.0",
       "medium": "comics",
       "website": "https://mangafire.to",
       "iconUrl": "https://inkstone.web.app/mangafire/icon.png",
@@ -2588,7 +2588,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "d6b337f00bcfa948b1c22da43b8dffa1e9d9b8737f6eae392f5563e1bd9a02df",
+      "sha256": "15349733e120ee0949200a6d4567caeb5ae45990a2ab7833b7867f849b7ebd26",
       "settingsSchema": [
         {
           "type": "select",
@@ -5011,7 +5011,7 @@
     {
       "id": "mhscans",
       "name": "MHScans",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "medium": "comics",
       "website": "https://mhscans.com",
       "iconUrl": "https://inkstone.web.app/mhscans/icon.png",
@@ -5030,7 +5030,7 @@
       ],
       "language": "es",
       "contentRating": "safe",
-      "sha256": "5cfe2d03dfb4fa75e124143ca1c2f2e357566c90a4d6eab7d18beb7ada78213d",
+      "sha256": "a60f4f950603a87de26ce2089b4ccf7ab437390015bbcdec1802bb9c4f543ccf",
       "category": "scans"
     },
     {
@@ -7998,11 +7998,12 @@
     {
       "id": "kickassanime",
       "name": "KickAssAnime",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "medium": "anime",
-      "website": "https://kaa.lt",
+      "website": "https://kaa.al",
       "iconUrl": "https://inkstone.web.app/kickassanime/icon.png",
       "hosts": [
+        "kaa.al",
         "kaa.lt",
         "krussdomi.com"
       ],
@@ -8017,7 +8018,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "330f072cf0cfb09690e26d54cb517e06d3ab17ea26c64ac510e9262cb42b12c3",
+      "sha256": "a50231bae0e9b83960a0cf728638badae72a2318d78bec01faa8dadcb2240b9d",
       "settingsSchema": [
         {
           "type": "select",
@@ -8596,13 +8597,13 @@
     {
       "id": "bingr",
       "name": "Bingr",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "medium": "anime",
-      "website": "https://bingr.one",
+      "website": "https://bingr.st",
       "iconUrl": "https://inkstone.web.app/bingr/icon.png",
       "hosts": [
-        "bingr.one",
-        "*.bingr.one",
+        "bingr.st",
+        "*.bingr.st",
         "*.workers.dev",
         "hakunaymatata.com",
         "*.hakunaymatata.com",
@@ -8623,7 +8624,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "bdb2cd45c2ad8bba04142041826d3e5aa37d48aeeca79052e58f97e732e14f6b",
+      "sha256": "23d72422e0586993cc4e30c9135f2c726c1daf4d1fb9a38c559662b85871daf0",
       "settingsSchema": [
         {
           "type": "select",
@@ -9001,7 +9002,7 @@
     {
       "id": "animeonlineninja",
       "name": "AnimeOnline.Ninja",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "medium": "anime",
       "website": "https://veranime.ninja",
       "iconUrl": "https://inkstone.web.app/animeonlineninja/icon.png",
@@ -9119,7 +9120,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "a0172cc0536c97169d3ec2afd7a2c2a040ed455e2caddedfca12fbe4373ad965",
+      "sha256": "5457574bf931d09870a41d54fa5df27e4996c6c624bb4c896d1e088ac239ce1d",
       "category": "anime"
     },
     {
@@ -9148,7 +9149,7 @@
     {
       "id": "beatzanime",
       "name": "Beatz Anime",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "medium": "anime",
       "website": "https://www.beatz-anime.net",
       "iconUrl": "https://inkstone.web.app/beatzanime/icon.png",
@@ -9169,7 +9170,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "c430d56b555b374bd3f97453d42a7b47d66134079aaa540a7234f1d2e75b4c4e",
+      "sha256": "c9c1a70c6ac5852b5bb2865ce6a361f421447da552921949f3e0659a3c8c1a4f",
       "category": "anime"
     },
     {
@@ -10208,7 +10209,7 @@
     {
       "id": "mangolibreria",
       "name": "MangoLibreria",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "medium": "comics",
       "website": "https://lectorfenix.com",
       "iconUrl": "https://inkstone.web.app/mangolibreria/icon.png",
@@ -10228,7 +10229,7 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "51b361da0db404251a8e6e16f36cd0f6019edc0cceabf1971811774cd88cdfb3",
+      "sha256": "3e4df1122d58d4948ca968f9afffb590c3b67ca18dc50962856768adb0a0abea",
       "category": "general"
     },
     {
@@ -11497,7 +11498,7 @@
     {
       "id": "zenkai",
       "name": "Zenkai",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "medium": "anime",
       "website": "https://zenkai.to",
       "iconUrl": "https://inkstone.web.app/zenkai/icon.png",
@@ -11523,7 +11524,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "3a52b423388104970ab84a0e807181f5c9f43ccabc07f9e427bdf157698d6949"
+      "sha256": "d850a9191a5047f3cb90084edce2185af14cde8bb8e0e900614694823ba81dcf"
     },
     {
       "id": "wowtopix",
@@ -11626,7 +11627,7 @@
     {
       "id": "kissasiacam",
       "name": "KissAsian (kissasia.cam)",
-      "version": "1.1.1",
+      "version": "2.0.0",
       "medium": "anime",
       "website": "https://kissasia.cam",
       "iconUrl": "https://inkstone.web.app/kissasiacam/icon.png",
@@ -11635,7 +11636,7 @@
         "dramasub.top",
         "*.dramasub.top"
       ],
-      "description": "Drama・Movies\n\nCatalog・1,000+",
+      "description": "Drama・Movies\n\nCatalog・3,000+",
       "capabilities": [
         "browse",
         "search",
@@ -11646,7 +11647,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "d9866f209fb0693535249c608051d3023a89cadcf6196f9766813f7a6bf3bd85",
+      "sha256": "ff7961bead99b1b80203bdf3ac18bb949246993f157b7ea1e0e02056eecda9e5",
       "settingsSchema": [
         {
           "type": "select",
@@ -12647,7 +12648,7 @@
     {
       "id": "anicine",
       "name": "AniCine",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "medium": "anime",
       "website": "https://anicine.live",
       "iconUrl": "https://inkstone.web.app/anicine/icon.png",
@@ -12662,7 +12663,7 @@
       ],
       "language": "en",
       "contentRating": "mature",
-      "sha256": "749c66fabc916646f18b24e5ecb3e2849f49ea517456ad0cf765e35560af1847",
+      "sha256": "96a4dcb8c1f902e191f9d22cd72ed6a77ecb1d2faa998eaa05b11e7f1f9e117a",
       "settingsSchema": [
         {
           "type": "select",
@@ -12719,7 +12720,12 @@
         "graphql.anilist.co",
         "vidcloud.sbs",
         "*.vidcloud.sbs",
-        "*.tiktokcdn.com"
+        "*.tiktokcdn.com",
+        "media.hianimetv.ch",
+        "media2.hianimetv.ch",
+        "media.anix.re",
+        "media2.anix.re",
+        "megaup.buzz"
       ],
       "description": "Anime・Subbed・Dubbed\n\nCatalog・9,000+",
       "capabilities": [
@@ -14956,7 +14962,7 @@
     {
       "id": "heavenmanga",
       "name": "HeavenManga",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "medium": "comics",
       "website": "https://heavenmanga.com",
       "iconUrl": "https://inkstone.web.app/heavenmanga/icon.png",
@@ -14984,7 +14990,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "c9bfff9c73f0f3e5e2d56cce9fd16f97ab3f9a858923ed831b631265852f718e",
+      "sha256": "7ff9f748f048c655386a2f16377a667abdfc8c74bef805dd3f295db3e5fa585d",
       "category": "general"
     },
     {
@@ -15544,7 +15550,7 @@
     {
       "id": "toontales",
       "name": "ToonTales",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "medium": "anime",
       "website": "https://www.toontales.net",
       "iconUrl": "https://inkstone.web.app/toontales/icon.png",
@@ -15581,7 +15587,7 @@
           ]
         }
       ],
-      "sha256": "d11e67e428c213b7145b3d5f1f2c8779553ba228b46fb3d9da5d9bd6820cc0d0"
+      "sha256": "1998a4ad4532614842bfa31eee3e00ffddcfa8eb0e838c1b7b8554c78c90e3f2"
     },
     {
       "id": "jpclassics",
@@ -15635,7 +15641,7 @@
     {
       "id": "datgarscanlation",
       "name": "DatGarScanlation",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://datgarscanlation.blogspot.com",
       "iconUrl": "https://inkstone.web.app/datgarscanlation/icon.png",
@@ -15657,13 +15663,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "da3634b551ee6c91adc271c1c03f4d630321bd1d861eca40218c00b74b80f988",
+      "sha256": "f5f75cd04d28d6245ef54fbdb6d1bae3a96a10b4db6b6aff9661b085ae6fa9a3",
       "category": "scans"
     },
     {
       "id": "darkroomfansub",
       "name": "DarkRoom Fansub",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://lector-darkroomfansub.blogspot.com",
       "iconUrl": "https://inkstone.web.app/darkroomfansub/icon.png",
@@ -15685,13 +15691,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "02f7ff5a475700f894c337d68f53aca931ec051b82bc0c59a9390a12180e0cb4",
+      "sha256": "0a7096d576dde7e3ce6106d650360862bfa8448672a835cad723e507a533b7c5",
       "category": "scans"
     },
     {
       "id": "jentranslation",
       "name": "JenTranslation",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://jentranslation11.blogspot.com",
       "iconUrl": "https://inkstone.web.app/jentranslation/icon.png",
@@ -15713,13 +15719,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "a10d2f3bd7bfe54f432e2af520439c313dfbad844f25224e71aa79422b2e1578",
+      "sha256": "3a27c16f4273be9af32c56a97cb2b4229ff665a7a2e673f88e00baa069f4a94e",
       "category": "scans"
     },
     {
       "id": "kokkokuteiscankt",
       "name": "Kokkokutei Scan KT",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://kokkokuteisukyankt.blogspot.com",
       "iconUrl": "https://inkstone.web.app/kokkokuteiscankt/icon.png",
@@ -15741,13 +15747,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "0790a725b3b5d5eefa5c7a71709318b57795fc3e16786216923e49c9d09ab770",
+      "sha256": "5744957c04244b2d362986d1d6600f7b06b7a458aec2fffc1650981ee679ee18",
       "category": "scans"
     },
     {
       "id": "hmanga",
       "name": "HManga",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://hmanga.asia",
       "iconUrl": "https://inkstone.web.app/hmanga/icon.png",
@@ -15767,13 +15773,17 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "cab44f2b3133cddb0d058830fa69d9dcdc7394e2cedc9aec55fb0ab9b49890eb",
+      "sha256": "011d54c1eed97fa2912c6e46fe49c17f1c18c2872e3fb3087eb6af0fda7e56e3",
+      "tags": [
+        "hentai",
+        "sumizuri-exclusive"
+      ],
       "category": "hentai"
     },
     {
       "id": "topcomicporno",
       "name": "TopComicPorno",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://topcomicporno.com",
       "iconUrl": "https://inkstone.web.app/topcomicporno/icon.png",
@@ -15793,7 +15803,7 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "b3bfe519d40e6b8f41b2299ccc413f494d3166099e6182ba6ff294babdd7b0ab",
+      "sha256": "e06e210ff4bddb16a80191562a5f9d5220238220e7487c8a0901922494f276f5",
       "settingsSchema": [
         {
           "type": "select",
@@ -15816,12 +15826,16 @@
           ]
         }
       ],
+      "tags": [
+        "hentai",
+        "sumizuri-exclusive"
+      ],
       "category": "adult"
     },
     {
       "id": "lectortmovip",
       "name": "LectorTMO.vip",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://lectortmo.vip",
       "iconUrl": "https://inkstone.web.app/lectortmovip/icon.png",
@@ -15841,7 +15855,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "c6fa7baeb2fc039cfc4c5ce906237adb39f4f019a7ee00a0cf558e74ab91148d",
+      "sha256": "22522b2322c7cb634d4a382bf8b9b8713ce4799a18c96860828cfc44a7361da3",
       "category": "general"
     },
     {
@@ -15873,7 +15887,7 @@
     {
       "id": "lectorjpg",
       "name": "LectorJPG",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://visorjpg.lat",
       "iconUrl": "https://inkstone.web.app/lectorjpg/icon.png",
@@ -15894,13 +15908,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "0264c4855c20a19ee9f96d0ec962b414f2b0ec13bdb7e1c4a639dbca565b774f",
+      "sha256": "59509c64a0f0aeacc38795293990d5170812f23689b272cc62353b5b1a152c4a",
       "category": "general"
     },
     {
       "id": "omniscientscan",
       "name": "OmniscientScan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://omniscan.site",
       "iconUrl": "https://inkstone.web.app/omniscientscan/icon.png",
@@ -15921,13 +15935,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "be91c01a59331270015fd5d240c760f8ca8fff7ecd2896fdd7cf21e5df27afef",
+      "sha256": "f36a334b538d9dca72900c0500a28b94a43719b681c64b985b6c9de0856fedc0",
       "category": "scans"
     },
     {
       "id": "elvosque",
       "name": "El Vosque",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://elvosque.es",
       "iconUrl": "https://inkstone.web.app/elvosque/icon.png",
@@ -15946,13 +15960,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "4e33738f354c491eb5881d5a0bb6c768a378de723d204a0531a2cdbac95d27f8",
+      "sha256": "375ad50a5c8c9e31e5fedcac29017c758a61cde8d7da722fef67bb51ffeaada7",
       "category": "comics"
     },
     {
       "id": "enchiladascan",
       "name": "EnchiladaScan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://enchiladascan.github.io/enchiladaweb",
       "iconUrl": "https://inkstone.web.app/enchiladascan/icon.png",
@@ -15972,13 +15986,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "85df970dd3ff1352b63e0c0a94577e07f1c8fc1c580874390cddd288224ab343",
+      "sha256": "7f4dc73e720951ec128763e3eb6c73e76908c1a9db2505fd4fdaf7f33e7706b4",
       "category": "scans"
     },
     {
       "id": "fokascans",
       "name": "FokaScans",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://fokascans.pages.dev",
       "iconUrl": "https://inkstone.web.app/fokascans/icon.png",
@@ -15997,13 +16011,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "daaf40147c97b9945d52d5e0f68d6842cd65aa162047854c9ae6e317a0bdbaf8",
+      "sha256": "ab1a14da5f43018f5f420ffd98648430e8d1349df3172c0d960d936622fca26e",
       "category": "scans"
     },
     {
       "id": "shonensemanal",
       "name": "Shonen Semanal",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://mangas.shonensemanal.cc",
       "iconUrl": "https://inkstone.web.app/shonensemanal/icon.png",
@@ -16023,13 +16037,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "03d1088fe64d9d62b64d4e077457bac82dd767d7ec82f4aa8f69117e6718fab2",
+      "sha256": "814f68f9c4c8728a9b5c61f1b0c8b040ddb118d5b588e5ad668bdd5741d2c414",
       "category": "scans"
     },
     {
       "id": "jabrascan",
       "name": "JabraScan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "novel",
       "website": "https://jabrascan.net",
       "iconUrl": "https://inkstone.web.app/jabrascan/icon.png",
@@ -16049,13 +16063,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "e8bb1be0e57ca2fc0f618031204946f55709fd5676e007a74a3dec2e0abe74dd",
+      "sha256": "223027457cc6ad3764cf0fe51f91049378f7acedc0481a25dcbaaa1a4ab88bb7",
       "category": "lightnovels"
     },
     {
       "id": "celestialmoon",
       "name": "Celestial Moon",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://lecturacelestialmoon.site",
       "iconUrl": "https://inkstone.web.app/celestialmoon/icon.png",
@@ -16075,13 +16089,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "01e4b89eb4bf144da78d7d0f5234de96065e77e6b6f97bd0b7b82f6711b9afc5",
+      "sha256": "0bd2f91ed065515a84aed7e4a9529d7448003a05b6eee408fd64579dcc55b960",
       "category": "scans"
     },
     {
       "id": "noranofansub",
       "name": "Nora no Fansub",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://www.noranofansub.com",
       "iconUrl": "https://inkstone.web.app/noranofansub/icon.png",
@@ -16100,13 +16114,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "04502300490a448e7644bd5aa0395d24b79fcbfc81412425987b3e8a663217fe",
+      "sha256": "b0e2ab3e191acb3a9c95643aca011ae53ae11bdd0572e7c86920c290577eec5a",
       "category": "scans"
     },
     {
       "id": "leagueoflegendses",
       "name": "League of Legends (ES)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://universe.leagueoflegends.com/es_mx/comic/",
       "iconUrl": "https://inkstone.web.app/leagueoflegendses/icon.png",
@@ -16126,13 +16140,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "3dab461f47517ebd99ee17d138afaaf1fa5eeb92183651dfa44ac8b065253aa0",
+      "sha256": "b9a190388d5e5e29fcf74fb567fd7dfec7074372b11bfd480cafce2fb3b06031",
       "category": "comics"
     },
     {
       "id": "xkcdes",
       "name": "xkcd (ES)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://es.xkcd.com",
       "iconUrl": "https://inkstone.web.app/xkcdes/icon.png",
@@ -16151,13 +16165,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "dc3856d294de4371193b680c3b342bf26f76fb73292a4f67d94b482af227d48c",
+      "sha256": "f0580ecd844e44fd137af42d776aae5f135fcccaf9e3ddf206dc4395d070b3b1",
       "category": "comics"
     },
     {
       "id": "d9comicses",
       "name": "D9 Comics (ES)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://d9comics.com",
       "iconUrl": "https://inkstone.web.app/d9comicses/icon.png",
@@ -16177,13 +16191,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "3f97b21a213a8d69cc3ae8e957ef0ea76086ecd611c470e261d3bf3cbf812df1",
+      "sha256": "8cf796d8eb4221f0edee1619d4b30c7f12de113ef8272e628156b198fe6f129d",
       "category": "comics"
     },
     {
       "id": "saycomices",
       "name": "SayComic (ES)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://saycomic.com/es",
       "iconUrl": "https://inkstone.web.app/saycomices/icon.png",
@@ -16204,13 +16218,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "f34b8205421ddef5c685b9c42237434c4244616a7bc738b9f974a6e970f7c1a8",
+      "sha256": "a17da69dbdc4c53ead63633d09a03341a4b151b068afebcd7592ba6cd7328d1b",
       "category": "manhwa"
     },
     {
       "id": "nanaseproject",
       "name": "NanaseProject (LMTO)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://nanaseproject.com",
       "iconUrl": "https://inkstone.web.app/nanaseproject/icon.png",
@@ -16230,13 +16244,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "1b3e4dba5264f2142c156959dea8e9932cd8aec1d9a8355d1bce7f1d4e12b83d",
+      "sha256": "ac1db557874e4dd2c7fb695fb27c27f3db3206c7b17afa158a1e627f9d3c4ba2",
       "category": "general"
     },
     {
       "id": "novelaschafas",
       "name": "Novelas Chafas",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "comics",
       "website": "https://novelasmaschafas.blogspot.com",
       "iconUrl": "https://inkstone.web.app/novelaschafas/icon.png",
@@ -16255,13 +16269,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "5ce96d7a9593f88de23acad68e7c7cbef21dce49ab627d190d9f2d83bb170a19",
+      "sha256": "b94f5e3e423e3fdd0846bc9d00c4bdffb8d3a50b3021db62446e55cb364f1073",
       "category": "scans"
     },
     {
       "id": "lacartoons",
       "name": "LACartoons",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://www.lacartoons.com",
       "iconUrl": "https://inkstone.web.app/lacartoons/icon.png",
@@ -16282,13 +16296,13 @@
       "contentRating": "safe",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "70945b0309d581dd79a65993046521313902208bc2b4ca21a5b5aa9384d8cbc0",
+      "sha256": "795a0387986f439b0941a576c1f7f4b443e1c4cae6bf32d5431b7693f9465df8",
       "category": "movies"
     },
     {
       "id": "flixlatam",
       "name": "FlixLatam",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://flixlatam.com",
       "iconUrl": "https://inkstone.web.app/flixlatam/icon.png",
@@ -16309,13 +16323,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "4b4e524fd61bb9ee96868d1861897aaf67225b4d77ca29fa1e76ef2371b32ea6",
+      "sha256": "6f7c5790c375cd62619421cda21e0da5d64f3f804bf5c493444dba0009dd4d38",
       "category": "movies"
     },
     {
       "id": "serieskao",
       "name": "SeriesKao",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://serieskao.top",
       "iconUrl": "https://inkstone.web.app/serieskao/icon.png",
@@ -16336,13 +16350,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "77206520a808f0e63cbd9146e4b9f02cd13617c508824c37fbfe40c3e46b8cd7",
+      "sha256": "3a96e6e4336f5a6c0d22c01ccbb92ca042dbe2ee4dbfbe0d2cf6559151d46c0f",
       "category": "movies"
     },
     {
       "id": "animenix",
       "name": "Animenix",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://animenix.com",
       "iconUrl": "https://inkstone.web.app/animenix/icon.png",
@@ -16359,13 +16373,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "604d8db953ec3f54c6c13b8d989e68a8607051b9b42d8cccc9836d22e476ce54",
+      "sha256": "e219a494ea84a9729547edf84c0ac06674bcd3c9293c5c3f4f173875e7a5f101",
       "category": "anime"
     },
     {
       "id": "seriesmetro",
       "name": "SeriesMetro",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://www3.seriesmetro.net",
       "iconUrl": "https://inkstone.web.app/seriesmetro/icon.png",
@@ -16382,13 +16396,13 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "1d3914e847d2a4aa0af33b78ab306af206a1ca85476ecdd7630447aac16831e4",
+      "sha256": "6c13002cf44ae4320dcfd5e7718db4d0e45ae4be8acb8a6619ce7520ba4b6245",
       "category": "movies"
     },
     {
       "id": "locopelis",
       "name": "LocoPelis",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "medium": "anime",
       "website": "https://www.locopelis.com",
       "iconUrl": "https://inkstone.web.app/locopelis/icon.png",
@@ -16408,7 +16422,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "7a984b0ab689a7e33545c4f4c914161989645a74891666611d22618612978669",
+      "sha256": "dcfdb35d4461371d523fbd738ff62972310ca9966c24873bb9b1e62cdec75967",
       "category": "movies"
     },
     {
@@ -16514,17 +16528,17 @@
       "sha256": "b6748bf559b95ddf3ab963cd15485f664637f96236ae937c9fcc86f340bc14d2"
     },
     {
-      "id": "mangahot",
-      "name": "MangaHot",
+      "id": "mangafast",
+      "name": "MangaFast",
       "version": "1.0.0",
       "medium": "comics",
-      "website": "https://mangahot.org",
-      "iconUrl": "https://inkstone.web.app/mangahot/icon.png",
+      "website": "https://mangafast.to",
+      "iconUrl": "https://inkstone.web.app/mangafast/icon.png",
       "hosts": [
-        "mangahot.org",
-        "*.mangahot.org"
+        "mangafast.to",
+        "*.mangafast.to"
       ],
-      "description": "Manga・Manhwa・Manhua\n\nCatalog・600+",
+      "description": "Manga・Manhwa・Manhua\n\nCatalog・90+",
       "capabilities": [
         "browse",
         "search",
@@ -16535,7 +16549,7 @@
       ],
       "language": "en",
       "contentRating": "adult",
-      "sha256": "0f0f20b51b70cae0911a005920ed4e25e2ca6b5062544c0aed9742975fc717be"
+      "sha256": "8783c3072cc34f7759509a26dc3f6d7b6d01ca0c85131b7ce5f1761d396dcd31"
     },
     {
       "id": "webtoonscan",
@@ -16584,29 +16598,6 @@
       "language": "en",
       "contentRating": "adult",
       "sha256": "655a98cebd277e0f981d4fe74f1ac8b406a90f48cb384b611e07306de538da5b"
-    },
-    {
-      "id": "webtoonclub",
-      "name": "WebtoonClub",
-      "version": "1.0.0",
-      "medium": "comics",
-      "website": "https://webtoonclub.com",
-      "iconUrl": "https://inkstone.web.app/webtoonclub/icon.png",
-      "hosts": [
-        "webtoonclub.com"
-      ],
-      "description": "Manga・Manhwa・Manhua\n\nCatalog・20,000+",
-      "capabilities": [
-        "browse",
-        "search",
-        "genres",
-        "details",
-        "chapters",
-        "reader"
-      ],
-      "language": "en",
-      "contentRating": "mature",
-      "sha256": "a562ae466574a5aa4cefd65849efac9a3dee445002328de4b3b7647de54636ee"
     },
     {
       "id": "divascans",
