@@ -10,10 +10,10 @@ Want an AI assistant to do the building? Give it [docs/BUILD_WITH_AI.md](docs/BU
 
 ## Add an extension
 
-1. Make a folder named after the extension id (lowercase) with an `index.js` inside. Put it in `comics/`, `novels/`, `mixed/` (for sites with both) or `anime/`, matching the `medium` in `versioning.json`.
+1. Make a folder named after the extension id (lowercase) with an `index.js` inside. Put it in `comics/`, `novels/`, `mixed/` (for sites with both) or, for video, `anime/`, `donghua/`, `drama/` or `western/` (the first word of the description says which; the medium is `anime` for all four), matching the `medium` in `versioning.json`.
 2. Add an entry for it to `versioning.json`. Copying a similar extension's entry is the easy way.
 3. Set `contentRating` honestly: `safe`, `mature` or `adult`. If the site rates titles one by one, also return each title's own minimum age as `ageRating` (0, 16 or 18).
-4. Test it against the live site with `npm install` then `node docs/test-extension.mjs <type>/<id>/index.js "search term"`. It checks compatibility and that browse, search, details, chapters and reading all return real results. Fix every `FAIL`.
+4. Test it against the live site with `npm install` then `node docs/test-extension.mjs <type>/<id>/index.js "search term"`. It checks compatibility and that browse, search, every feed, details, chapters and reading all return real results, and that the first cover and page image load. Fix every `FAIL`.
 5. Hash your file and put the result in `sha256`:
    ```bash
    shasum -a 256 <type>/<id>/index.js
@@ -31,6 +31,7 @@ Bump its `version`, update its `sha256`, and say what broke in the pull request.
 - Pagination has to end on its own. No endless or repeating pages.
 - No placeholder or made up data.
 - `hosts` should list only the hosts your extension actually talks to.
+- A source that exists only for explicit content must also carry `sumizuri-exclusive` in its `tags`, next to `hentai` or `explicit` and with `contentRating: "adult"`, so the Boundless apps do not list it. Sources that mix regular and explicit titles are not tagged this way. See [Tags](docs/EXTENSIONS.md#tags-the-optional-tags-field).
 
 ## Something broken?
 

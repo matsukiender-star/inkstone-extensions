@@ -1,98 +1,556 @@
 const SITE_BASE = 'https://mangafire.to';
 const ALL_CONTENT_RATINGS = 'safe,suggestive,erotica,pornographic';
-const ORACLE_TIMEOUT_MS = 170000;
-
-const EARLY_TIMEOUT_MS = 45000;
-const EARLY_FIRST_WAIT_MS = 10000;
-const LATE_FIRST_WAIT_MS = 25000;
-const SAVED_TITLE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_SAVED_PAGE_URLS = 400;
-const WALK_MIN_MS = 40000;
-const WALK_PER_PAGE_MS = 1500;
+const PAGE_SIZE = 30;
+const TRENDING_LIMIT = 60;
+const TRENDING_SKIP_PAGES = 4;
 const VOLUMES_SUFFIX = '~volumes';
+const CHECK_MARK = 'MF_SECURITY_CHECK';
 
-const SESSION_TTL_MS = 10 * 60 * 1000;
-const SESSION_MAX = 24;
-const FRESH_SESSION_MS = 20 * 1000;
+const LIST_TIMEOUT_MS = 60000;
+const TITLE_TIMEOUT_MS = 170000;
+const TITLE_WALK_BUDGET_MS = 120000;
+const READER_TIMEOUT_MS = 100000;
 
-const WATCH_JS = `
-  var __mfSeen = [];
-  var __mfDone = [];
-  function __mfNorm(u) {
-    try { return new URL(String(u), location.href).href; } catch (e) { return String(u); }
-  }
-  (function () {
-    try { performance.setResourceTimingBufferSize(3000); } catch (e) {}
-    function note(u) {
-      try { var n = __mfNorm(u); if (__mfSeen.indexOf(n) === -1) __mfSeen.push(n); } catch (e) {}
-    }
+const LISTING_TTL_MS = 60 * 1000;
+const LISTING_MAX = 30;
+const TITLE_TTL_MS = 10 * 60 * 1000;
+const TITLE_MAX = 24;
+const READER_TTL_MS = 5 * 60 * 1000;
+const READER_MAX = 12;
+
+function __mfTick() {
+  return new Promise(function (resolve) {
+    var channel = new MessageChannel();
+    channel.port1.onmessage = function () {
+      resolve();
+    };
+    channel.port2.postMessage(0);
+  });
+}
+
+function __mfSleep(ms) {
+  return new Promise(function (resolve) {
+    setTimeout(resolve, ms);
+  });
+}
+
+async function __mfUntil(check, timeoutMs) {
+  var started = Date.now();
+  for (;;) {
+    var value = null;
     try {
-      var origFetch = window.fetch;
-      if (origFetch) {
-        window.fetch = function (input) {
-          try { note(typeof input === 'string' ? input : input && input.url); } catch (e) {}
-          return origFetch.apply(this, arguments);
-        };
+      value = check();
+    } catch (e) {}
+    if (value) return value;
+    var age = Date.now() - started;
+    if (age >= timeoutMs) return null;
+    if (age < 250) await __mfTick();
+    else await __mfSleep(40);
+  }
+}
+
+function __mfOnCheckPage() {
+  var text = (document.title || '') + ' ' + (document.body ? document.body.innerText.slice(0, 300) : '');
+  return /just a moment|security verification|verify you are human/i.test(text);
+}
+
+async function __mfWait(check, timeoutMs, what) {
+  var checkSince = 0;
+  var lastLook = 0;
+  var tripped = false;
+  var found = await __mfUntil(function () {
+    var value = check();
+    if (value) return value;
+    var now = Date.now();
+    if (now - lastLook >= 500) {
+      lastLook = now;
+      if (__mfOnCheckPage()) {
+        if (!checkSince) checkSince = now;
+        else if (now - checkSince > 10000) {
+          tripped = true;
+          return true;
+        }
+      } else {
+        checkSince = 0;
       }
-      var origOpen = XMLHttpRequest.prototype.open;
-      XMLHttpRequest.prototype.open = function (method, url) {
-        try {
-          note(url);
-          var n = __mfNorm(url);
-          this.addEventListener('loadend', function () {
-            try { if (__mfDone.indexOf(n) === -1) __mfDone.push(n); } catch (e) {}
-          });
-        } catch (e) {}
-        return origOpen.apply(this, arguments);
-      };
-    } catch (e) {}
-  })();
-  function __mfUrls(part) {
-    var out = [];
-    function add(u) { if (u && u.indexOf(part) !== -1 && out.indexOf(u) === -1) out.push(u); }
-    try {
-      var entries = performance.getEntriesByType('resource');
-      for (var i = 0; i < entries.length; i++) add(entries[i].name);
-    } catch (e) {}
-    for (var j = 0; j < __mfSeen.length; j++) add(__mfSeen[j]);
-    return out;
-  }
-  function __mfDoneUrls(part) {
-    var out = [];
-    for (var i = 0; i < __mfDone.length; i++) {
-      if (__mfDone[i].indexOf(part) !== -1 && out.indexOf(__mfDone[i]) === -1) out.push(__mfDone[i]);
     }
+    return null;
+  }, timeoutMs);
+  if (tripped) throw new Error('MF_SECURITY_CHECK');
+  if (found) return found;
+  if (__mfOnCheckPage()) throw new Error('MF_SECURITY_CHECK');
+  throw new Error('the ' + what + ' did not appear within ' + Math.round(timeoutMs / 1000) + ' s');
+}
+
+function __mfText(root, selector) {
+  var node = root.querySelector(selector);
+  return node ? node.textContent.replace(/\s+/g, ' ').trim() : '';
+}
+
+function __mfSignature(items) {
+  return items.length ? items[0].id + '|' + items.length + '|' + items[items.length - 1].id : '';
+}
+
+function __mfActivePage() {
+  var node = document.querySelector('.chapters__panel nav.pagination [aria-current="page"]');
+  return node ? parseInt(node.textContent, 10) || 0 : 0;
+}
+
+function __mfPagerTarget(wantPage) {
+  var nav = document.querySelector('.chapters__panel nav.pagination');
+  if (!nav) return null;
+  var buttons = nav.querySelectorAll('button');
+  var next = null;
+  for (var i = 0; i < buttons.length; i++) {
+    var b = buttons[i];
+    if (b.disabled || b.getAttribute('aria-disabled') === 'true') continue;
+    if (/^\s*\d+\s*$/.test(b.textContent) && parseInt(b.textContent, 10) === wantPage) return b;
+    if (b.getAttribute('aria-label') === 'Next page') next = b;
+  }
+  return next;
+}
+
+function __mfHighestShown() {
+  var top = 0;
+  var nodes = document.querySelectorAll('.chapters__panel nav.pagination button');
+  for (var i = 0; i < nodes.length; i++) {
+    if (/^\s*\d+\s*$/.test(nodes[i].textContent)) top = Math.max(top, parseInt(nodes[i].textContent, 10));
+  }
+  return top;
+}
+
+async function __mfWalk(readItems, budgetMs) {
+  var all = [];
+  var seen = {};
+  var pages = 0;
+  var deadline = Date.now() + budgetMs;
+  for (;;) {
+    var items = readItems();
+    pages++;
+    for (var i = 0; i < items.length; i++) {
+      if (!seen[items[i].id]) {
+        seen[items[i].id] = true;
+        all.push(items[i]);
+      }
+    }
+    var wantPage = pages + 1;
+    var target = __mfPagerTarget(wantPage);
+    if (!target) break;
+    if (Date.now() > deadline) throw new Error('the pager was too slow (stopped at page ' + pages + ')');
+    var before = __mfSignature(items);
+    target.click();
+    var moved = await __mfUntil(function () {
+      var now = readItems();
+      if (!now.length || __mfSignature(now) === before) return null;
+      var active = __mfActivePage();
+      return active === 0 || active === wantPage ? true : null;
+    }, 12000);
+    if (!moved) throw new Error('the pager did not move past page ' + pages);
+  }
+  var shown = __mfHighestShown();
+  if (shown > pages) throw new Error('the pager shows page ' + shown + ' but only ' + pages + ' were read');
+  var last = __mfActivePage();
+  if (last && last !== pages) throw new Error('the pager ended on page ' + last + ' after reading ' + pages);
+  return { items: all, pages: pages };
+}
+
+function __mfCards() {
+  var out = [];
+  var cards = document.querySelectorAll('a.manga-row');
+  for (var i = 0; i < cards.length; i++) {
+    var a = cards[i];
+    var href = (a.getAttribute('href') || '').split('?')[0].split('#')[0];
+    if (href.indexOf('/title/') !== 0) continue;
+    var img = a.querySelector('img');
+    var stats = a.querySelectorAll('.manga-row__stats span');
+    var poster = img ? img.getAttribute('src') || '' : '';
+    out.push({
+      id: href.slice(7),
+      title: __mfText(a, '.manga-row__title'),
+      type: __mfText(a, '.manga-row__meta'),
+      chapter: __mfText(a, '.manga-row__chapter'),
+      time: stats.length ? stats[stats.length - 1].textContent.replace(/\s+/g, ' ').trim() : '',
+      poster: /^https?:\/\//.test(poster) ? poster : '',
+    });
+  }
+  return out;
+}
+
+async function __mfListing() {
+  var bar = await __mfWait(
+    function () {
+      var count = document.querySelector('.results__count');
+      if (!count || !/\d/.test(count.textContent)) return null;
+      if (document.querySelector('a.manga-row') || document.querySelector('.results__empty')) return count;
+      return null;
+    },
+    45000,
+    'result list'
+  );
+  if (!document.querySelector('a.manga-row')) await __mfSleep(500);
+  var total = parseInt(bar.textContent.replace(/[^\d]/g, ''), 10);
+  return { items: __mfCards(), total: isNaN(total) ? null : total };
+}
+
+async function __mfOpenGenres() {
+  var toggle = await __mfWait(
+    function () {
+      return document.querySelector('button[aria-label^="Genres"]');
+    },
+    30000,
+    'genres filter'
+  );
+  if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+  return __mfWait(
+    function () {
+      return document.querySelector('.genre-panel__group button.dropdown__option') ? document : null;
+    },
+    10000,
+    'genres menu'
+  );
+}
+
+async function __mfGenreList() {
+  var root = await __mfOpenGenres();
+  var out = [];
+  var seen = {};
+  var groups = root.querySelectorAll('.genre-panel__group');
+  for (var g = 0; g < groups.length; g++) {
+    var label = __mfText(groups[g], '.dropdown__group-label');
+    if (/^tags$/i.test(label)) continue;
+    var names = groups[g].querySelectorAll('button.dropdown__option .dropdown__option-name');
+    for (var i = 0; i < names.length; i++) {
+      var name = names[i].textContent.replace(/\s+/g, ' ').trim();
+      if (name && !seen[name]) {
+        seen[name] = true;
+        out.push({ name: name, group: label });
+      }
+    }
+  }
+  return { tags: out };
+}
+
+function __mfCountText() {
+  var count = document.querySelector('.results__count');
+  return count ? count.textContent.replace(/\s+/g, ' ').trim() : '';
+}
+
+function __mfFilterString() {
+  var params = new URLSearchParams(location.search);
+  var skip = ['keyword', 'sort', 'page', 'content_rating'];
+  for (var i = 0; i < skip.length; i++) params.delete(skip[i]);
+  return params.toString();
+}
+
+async function __mfGenreSearch(args) {
+  await __mfWait(
+    function () {
+      return /\d/.test(__mfCountText()) && (document.querySelector('a.manga-row') || document.querySelector('.results__empty')) ? true : null;
+    },
+    45000,
+    'result list'
+  );
+  var root = await __mfOpenGenres();
+  var buttons = root.querySelectorAll('.genre-panel__group button.dropdown__option');
+  for (var n = 0; n < args.names.length; n++) {
+    var want = args.names[n];
+    var button = null;
+    for (var b = 0; b < buttons.length; b++) {
+      var nameEl = buttons[b].querySelector('.dropdown__option-name');
+      if (nameEl && nameEl.textContent.replace(/\s+/g, ' ').trim() === want) button = buttons[b];
+    }
+    if (!button) throw new Error('the site has no genre called ' + want);
+    var beforeFilter = __mfFilterString();
+    var beforeCount = __mfCountText();
+    button.click();
+    var applied = await __mfUntil(function () {
+      return __mfFilterString() !== beforeFilter ? true : null;
+    }, 8000);
+    if (!applied) throw new Error('the genre ' + want + ' did not apply');
+    await __mfUntil(function () {
+      return __mfCountText() !== beforeCount ? true : null;
+    }, 5000);
+    await __mfSleep(250);
+  }
+  var filter = __mfFilterString();
+  if (!filter) throw new Error('the genre filter left nothing in the address');
+  await __mfUntil(function () {
+    return /\d/.test(__mfCountText()) ? true : null;
+  }, 5000);
+  var total = parseInt(__mfCountText().replace(/[^\d]/g, ''), 10);
+  return { items: __mfCards(), total: isNaN(total) ? null : total, filter: filter };
+}
+
+function __mfHero() {
+  var hero = document.querySelector('.hero');
+  var badges = [];
+  var badgeNodes = hero.querySelectorAll('.hero__badges .badge');
+  for (var i = 0; i < badgeNodes.length; i++) {
+    badges.push({ text: badgeNodes[i].textContent.replace(/\s+/g, ' ').trim(), dot: !!badgeNodes[i].querySelector('.badge__dot') });
+  }
+  var credits = [];
+  var creditNodes = hero.querySelectorAll('.hero__credits > span');
+  for (var j = 0; j < creditNodes.length; j++) {
+    var names = [];
+    var links = creditNodes[j].querySelectorAll('a');
+    for (var k = 0; k < links.length; k++) names.push(links[k].textContent.replace(/\s+/g, ' ').trim());
+    credits.push({ label: __mfText(creditNodes[j], '.hero__label'), names: names });
+  }
+  var alts = [];
+  var altNode = hero.querySelector('.hero__alt-text');
+  if (altNode) {
+    var altCopy = altNode.cloneNode(true);
+    var seps = altCopy.querySelectorAll('.hero__alt-separator');
+    for (var s = 0; s < seps.length; s++) seps[s].textContent = '\n';
+    var altLines = altCopy.textContent.split('\n');
+    for (var a = 0; a < altLines.length; a++) {
+      var alt = altLines[a].replace(/\s+/g, ' ').trim();
+      if (alt && alts.indexOf(alt) === -1) alts.push(alt);
+    }
+  }
+  var groups = [];
+  var groupNodes = document.querySelectorAll('.chip-group');
+  for (var g = 0; g < groupNodes.length; g++) {
+    var chips = [];
+    var chipNodes = groupNodes[g].querySelectorAll('a.chip');
+    for (var c = 0; c < chipNodes.length; c++) chips.push(chipNodes[c].textContent.replace(/\s+/g, ' ').trim());
+    groups.push({ label: __mfText(groupNodes[g], '.chip-group__label'), chips: chips });
+  }
+  var img = hero.querySelector('.hero__img');
+  var synopsis = document.querySelector('.synopsis__text');
+  var tabs = [];
+  var tabNodes = document.querySelectorAll('.section-tabs__item');
+  for (var t = 0; t < tabNodes.length; t++) tabs.push(tabNodes[t].textContent.replace(/\s+/g, ' ').trim());
+  return {
+    title: __mfText(hero, '.hero__title'),
+    image: img ? img.getAttribute('src') || '' : '',
+    badges: badges,
+    credits: credits,
+    rating: __mfText(hero, '.hero__stat.rating strong'),
+    synopsisHtml: synopsis ? synopsis.innerHTML : '',
+    groups: groups,
+    tabs: tabs,
+    alts: alts,
+  };
+}
+
+function __mfRows() {
+  var out = [];
+  var rows = document.querySelectorAll('.chapters__panel .chapters__list .chapter');
+  for (var i = 0; i < rows.length; i++) {
+    var a = rows[i].querySelector('a[href*="/chapter/"]');
+    if (!a) continue;
+    var id = ((a.getAttribute('href') || '').split('/chapter/')[1] || '').split(/[?#\/]/)[0];
+    if (!id) continue;
+    var flag = a.querySelector('img.flag');
+    out.push({
+      id: id,
+      flag: flag ? ((flag.getAttribute('src') || '').split('/').pop() || '').split('.')[0] : '',
+      label: __mfText(rows[i], '.chapter__label'),
+      vol: __mfText(rows[i], '.chapter__vol'),
+      name: __mfText(rows[i], '.chapter__name'),
+      time: __mfText(rows[i], '.chapter__time'),
+    });
+  }
+  return out;
+}
+
+function __mfVolumeCards() {
+  var out = [];
+  var cards = document.querySelectorAll('.chapters__panel a.volume-card');
+  for (var i = 0; i < cards.length; i++) {
+    var id = ((cards[i].getAttribute('href') || '').split('/volume/')[1] || '').split(/[?#\/]/)[0];
+    if (!id) continue;
+    var img = cards[i].querySelector('img.card__img');
+    out.push({ id: id, title: __mfText(cards[i], '.card__title'), cover: img ? img.getAttribute('src') || '' : '' });
+  }
+  return out;
+}
+
+async function __mfTitle(args) {
+  await __mfWait(
+    function () {
+      var node = document.querySelector('.hero .hero__title');
+      return node && node.textContent.trim() ? node : null;
+    },
+    30000,
+    'title page'
+  );
+  var hero = __mfHero();
+  var panel = await __mfWait(
+    function () {
+      return document.querySelector('.chapters__panel');
+    },
+    10000,
+    'chapter panel'
+  );
+  var chapters = [];
+  var chapterPages = 0;
+  if (args.chapters) {
+    var firstRows = await __mfUntil(function () {
+      return __mfRows().length ? true : null;
+    }, 9000);
+    if (firstRows) {
+      var walked = await __mfWalk(__mfRows, args.budgetMs);
+      chapters = walked.items;
+      chapterPages = walked.pages;
+    } else if (!panel.querySelector('[class*="empty"]') && !/no chapters/i.test(panel.textContent)) {
+      throw new Error('the chapter list did not load');
+    }
+  }
+  var volumes = null;
+  var volumePages = 0;
+  var volumesComplete = false;
+  if (args.volumes !== 'none') {
+    var tabNodes = document.querySelectorAll('.section-tabs__item');
+    var volumeTab = null;
+    for (var i = 0; i < tabNodes.length; i++) {
+      if (/^volumes$/i.test(tabNodes[i].textContent.trim())) volumeTab = tabNodes[i];
+    }
+    if (volumeTab) {
+      volumeTab.click();
+      var firstVolumes = await __mfUntil(function () {
+        return __mfVolumeCards().length ? true : null;
+      }, args.volumes === 'walk' ? 6000 : 2500);
+      if (!firstVolumes) {
+        volumes = [];
+        volumesComplete = args.volumes === 'walk';
+      } else if (args.volumes === 'walk') {
+        var walkedVolumes = await __mfWalk(__mfVolumeCards, args.budgetMs);
+        volumes = walkedVolumes.items;
+        volumePages = walkedVolumes.pages;
+        volumesComplete = true;
+      } else {
+        volumes = __mfVolumeCards();
+        volumePages = 1;
+        volumesComplete = !__mfPagerTarget(2);
+      }
+    }
+  }
+  return { hero: hero, chapters: chapters, chapterPages: chapterPages, volumes: volumes, volumePages: volumePages, volumesComplete: volumesComplete };
+}
+
+async function __mfReader() {
+  await __mfWait(
+    function () {
+      return document.querySelector('img.reader-page__image');
+    },
+    30000,
+    'reader pages'
+  );
+  var total = 0;
+  var labels = document.querySelectorAll('button[aria-label^="Page "]');
+  for (var i = 0; i < labels.length; i++) {
+    var ofMatch = /\bof (\d+)/.exec(labels[i].getAttribute('aria-label') || '');
+    if (ofMatch) total = Math.max(total, parseInt(ofMatch[1], 10));
+  }
+  var found = {};
+  function collect() {
+    var images = document.querySelectorAll('img.reader-page__image');
+    for (var n = 0; n < images.length; n++) {
+      var m = /^Page (\d+)$/.exec(images[n].getAttribute('alt') || '');
+      var src = images[n].getAttribute('src') || '';
+      if (m && /^https?:\/\//.test(src) && !found[m[1]]) found[m[1]] = src;
+    }
+  }
+  function missing(count) {
+    var out = [];
+    for (var p = 1; p <= count; p++) if (!found[p]) out.push(p);
     return out;
   }
-  function __mfTick() {
-    return new Promise(function (resolve) {
-      var c = new MessageChannel();
-      c.port1.onmessage = function () { resolve(); };
-      c.port2.postMessage(0);
-    });
+  function highest() {
+    var top = 0;
+    for (var key in found) top = Math.max(top, parseInt(key, 10));
+    return top;
   }
-  function __mfPoll(check, timeoutMs, message) {
-    return new Promise(function (resolve, reject) {
-      var started = Date.now();
-      (function tick() {
-        var value = null;
-        try { value = check(Date.now() - started); } catch (e) {}
-        if (value) { resolve(value); return; }
-        var age = Date.now() - started;
-        if (age >= timeoutMs) { reject(new Error(message)); return; }
-        if (age < 250) __mfTick().then(tick); else setTimeout(tick, 40);
-      })();
-    });
+  collect();
+  var holder = document.querySelector('.swiper');
+  var swiper = holder ? holder.swiper : null;
+  function slideNodes() {
+    return holder ? holder.querySelectorAll('.swiper-slide') : [];
   }
-`;
+  for (var pass = 0; pass < 2; pass++) {
+    if (total && !missing(total).length) break;
+    if (!swiper) break;
+    var slideCount = slideNodes().length;
+    for (var s = 0; s < slideCount; s++) {
+      swiper.slideTo(s, 0);
+      await __mfUntil(
+        function () {
+          var slide = slideNodes()[s];
+          return slide && slide.querySelector('img.reader-page__image') ? true : null;
+        },
+        pass ? 1500 : 600
+      );
+      collect();
+      if (total && !missing(total).length) break;
+    }
+  }
+  var strip = document.querySelectorAll('.reader-page');
+  if (strip.length && (!total || missing(total).length)) {
+    if (!total) total = strip.length;
+    for (var k = 0; k < strip.length; k++) {
+      collect();
+      var at = parseInt(strip[k].getAttribute('data-index') || '', 10);
+      var number = isNaN(at) ? k + 1 : at + 1;
+      if (found[number]) continue;
+      strip[k].scrollIntoView({ block: 'center' });
+      await __mfUntil(function () {
+        collect();
+        return found[number] ? true : null;
+      }, 2000);
+    }
+    collect();
+  }
+  var count = total || highest();
+  var gone = missing(count);
+  if (!count || gone.length) {
+    throw new Error('only ' + (count - gone.length) + ' of ' + count + ' pages could be read from the reader');
+  }
+  var pages = [];
+  for (var q = 1; q <= count; q++) pages.push(found[q]);
+  return { pages: pages, total: count };
+}
 
-function safeId(value) {
-  return String(value || '').replace(/[^A-Za-z0-9_-]/g, '');
+const PAGE_FUNCTIONS = [
+  __mfTick,
+  __mfSleep,
+  __mfUntil,
+  __mfOnCheckPage,
+  __mfWait,
+  __mfText,
+  __mfSignature,
+  __mfActivePage,
+  __mfPagerTarget,
+  __mfHighestShown,
+  __mfWalk,
+  __mfCards,
+  __mfListing,
+  __mfOpenGenres,
+  __mfGenreList,
+  __mfCountText,
+  __mfFilterString,
+  __mfGenreSearch,
+  __mfHero,
+  __mfRows,
+  __mfVolumeCards,
+  __mfTitle,
+  __mfReader,
+];
+
+function buildPageScript(entry, args) {
+  return (
+    PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n') +
+    '\n(async function () { return ' +
+    entry +
+    '(' +
+    JSON.stringify(args || {}) +
+    '); })().then(__reportResult, function (e) { __reportError((e && e.message) || String(e)); });'
+  );
 }
 
 function ageRatingFor(rating) {
-  if (!rating) return undefined;
-  const r = rating.toLowerCase();
+  const r = String(rating || '').trim().toLowerCase();
   if (r === 'safe') return 0;
   if (r === 'suggestive') return 16;
   if (r === 'erotica' || r === 'pornographic') return 18;
@@ -101,15 +559,12 @@ function ageRatingFor(rating) {
 
 function mapStatus(status) {
   const s = (status || '').toLowerCase();
+  if (s.includes('not yet') || s.includes('upcoming')) return 'UNKNOWN';
   if (s.includes('releas') || s.includes('ongoing')) return 'ONGOING';
   if (s.includes('complet') || s.includes('finish')) return 'COMPLETED';
   if (s.includes('hiatus')) return 'HIATUS';
-  if (s.includes('cancel') || s.includes('drop')) return 'CANCELLED';
+  if (s.includes('cancel') || s.includes('drop') || s.includes('discontinu')) return 'CANCELLED';
   return 'UNKNOWN';
-}
-
-function hidOf(mangaId) {
-  return (mangaId || '').split('-')[0];
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -135,13 +590,65 @@ function stripHtml(html) {
   ).trim();
 }
 
-function toPartialManga(item) {
+const UNIT_MS = {
+  sec: 1000,
+  second: 1000,
+  min: 60000,
+  minute: 60000,
+  hr: 3600000,
+  hour: 3600000,
+  day: 86400000,
+  week: 604800000,
+  wk: 604800000,
+  month: 2592000000,
+  mo: 2592000000,
+  year: 31536000000,
+  yr: 31536000000,
+};
+
+function relativeTime(text, now) {
+  const t = String(text || '').trim().toLowerCase();
+  if (!t) return undefined;
+  const base = typeof now === 'number' ? now : Date.now();
+  if (/^(just now|now)$/.test(t)) return base;
+  if (t === 'yesterday') return base - UNIT_MS.day;
+  const m = /^(?:about\s+)?(\d+|an?)\s*(sec|second|min|minute|hr|hour|day|week|wk|month|mo|year|yr)s?\.?\s+ago$/.exec(t);
+  if (!m) return undefined;
+  const n = m[1] === 'a' || m[1] === 'an' ? 1 : parseInt(m[1], 10);
+  const unit = UNIT_MS[m[2]];
+  if (!unit || !Number.isFinite(n)) return undefined;
+  return base - n * unit;
+}
+
+function numberOf(text) {
+  const m = /(\d+(?:\.\d+)?)/.exec(String(text || ''));
+  return m ? parseFloat(m[1]) : undefined;
+}
+
+function posterFor(url, size) {
+  if (!url) return undefined;
+  return String(url).replace(/@\d+(\.\w+)$/, size ? '@' + size + '$1' : '$1');
+}
+
+function toPartialManga(card) {
+  return {
+    mangaId: card.id,
+    title: card.title,
+    image: posterFor(card.poster, 300),
+    status: 'UNKNOWN',
+    tags: [card.type ? card.type.toLowerCase() : undefined].filter(Boolean),
+    chapters: numberOf(card.chapter),
+    webURL: `${SITE_BASE}/title/${card.id}`,
+    medium: 'comics',
+  };
+}
+
+function trendingToPartialManga(item) {
   return {
     mangaId: `${item.hid}-${item.slug}`,
     title: item.title,
-    image: item.poster && (item.poster.large || item.poster.medium),
+    image: item.poster && (item.poster.medium || item.poster.large),
     status: mapStatus(item.status),
-    ageRating: ageRatingFor(item.contentRating),
     tags: [item.type].filter(Boolean),
     chapters: item.latestChapter,
     webURL: `${SITE_BASE}${item.url || '/title/' + item.hid + '-' + item.slug}`,
@@ -156,574 +663,421 @@ function splitId(mangaId) {
     : { base: id, volumes: false };
 }
 
-function toVolumeChapter(v) {
-  const number = Number(v.number);
-  const label = v.name ? `Volume ${v.number}: ${String(v.name).trim()}` : `Volume ${v.number}`;
-  const count = Number(v.chapterCount);
-  return {
-    id: String(v.id),
-    chapterId: String(v.id),
-    name: label,
-    number: Number.isFinite(number) ? number : 0,
-    group: count > 0 ? `${count} ${count === 1 ? 'chapter' : 'chapters'}` : undefined,
-  };
+const FLAG_LANGUAGES = { gb: 'en', us: 'en', fr: 'fr', br: 'pt-br' };
+
+function languageOf(row) {
+  const flag = String(row.flag || '').toLowerCase();
+  return FLAG_LANGUAGES[flag] || flag || undefined;
 }
 
-class UrlMemory {
-  constructor(name, cap) {
-    this.name = name;
-    this.cap = cap;
-    this.map = null;
-    this.loading = null;
-    this.state = null;
-  }
-
-  _load() {
-    if (this.map) return Promise.resolve(this.map);
-    if (!this.loading) {
-      this.state = App.createSourceStateManager();
-      this.loading = this.state.retrieve(this.name).then(
-        (saved) => {
-          const entries = saved && Array.isArray(saved.entries) ? saved.entries : [];
-          this.map = new Map(entries);
-          return this.map;
-        },
-        () => {
-          this.map = new Map();
-          return this.map;
-        }
-      );
-    }
-    return this.loading;
-  }
-
-  async get(key) {
-    const map = await this._load();
-    return map.has(key) ? map.get(key) : null;
-  }
-
-  async set(key, value) {
-    const map = await this._load();
-    map.delete(key);
-    map.set(key, value);
-    while (map.size > this.cap) map.delete(map.keys().next().value);
-    await this._save(map);
-  }
-
-  async remove(key) {
-    const map = await this._load();
-    if (map.delete(key)) await this._save(map);
-  }
-
-  async _save(map) {
+function wantedLanguages() {
+  const raw = App.getSourceSetting('chapterLanguages');
+  const text = raw === undefined || raw === null ? '' : String(raw).trim();
+  let list = [];
+  if (text.charAt(0) === '[') {
     try {
-      await this.state.store(this.name, { entries: Array.from(map.entries()) });
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) list = parsed;
     } catch (e) {
+      list = [];
     }
+  } else {
+    list = text.split(',');
   }
+  const codes = [];
+  for (const value of list) {
+    if (typeof value !== 'string') continue;
+    const code = value.trim().toLowerCase();
+    if (code && !codes.includes(code)) codes.push(code);
+  }
+  return !codes.length || codes.includes('all') ? null : codes;
 }
 
-function ignore() {}
+function toChapter(row, now) {
+  const number = numberOf(row.label);
+  const volume = numberOf(row.vol);
+  const chapter = {
+    id: row.id,
+    chapterId: row.id,
+    name: row.name || (number !== undefined ? `Chapter ${number}` : row.label || 'Chapter'),
+    number: number !== undefined ? number : 0,
+  };
+  const time = relativeTime(row.time, now);
+  if (time !== undefined) chapter.time = time;
+  if (volume !== undefined) chapter.volume = String(volume);
+  const language = languageOf(row);
+  if (language !== undefined) chapter.language = language;
+  return chapter;
+}
+
+function toVolumeChapter(card) {
+  const number = numberOf(card.title);
+  const chapter = {
+    id: card.id,
+    chapterId: card.id,
+    name: card.title || (number !== undefined ? `Volume ${number}` : 'Volume'),
+    number: number !== undefined ? number : 0,
+  };
+  if (/^https?:\/\//.test(card.cover || '')) chapter.thumbnail = card.cover;
+  return chapter;
+}
+
+function toDetails(hero, base, asVolumes) {
+  const badges = hero.badges || [];
+  let type;
+  let status;
+  let rating;
+  for (const b of badges) {
+    const text = b.text;
+    if (ageRatingFor(text) !== undefined) rating = text;
+    else if (b.dot) status = text;
+    else if (/^\d{4}$/.test(text)) continue;
+    else if (type === undefined) type = text;
+  }
+  const credits = hero.credits || [];
+  const story = credits.filter((c) => /^(story|author)/i.test(c.label));
+  const names = (story.length ? story : credits).reduce((all, c) => all.concat(c.names), []);
+  const author = names.filter((name, i) => name && names.indexOf(name) === i).join(', ');
+  const tags = [];
+  for (const group of hero.groups || []) {
+    if (/^(tags|trackers)$/i.test(group.label)) continue;
+    for (const chip of group.chips) if (chip && !tags.includes(chip)) tags.push(chip);
+  }
+  const score = parseFloat(hero.rating);
+  const info = {
+    title: asVolumes ? `${hero.title} (Volumes)` : hero.title,
+    image: posterFor(hero.image, 0),
+    desc: stripHtml(hero.synopsisHtml),
+    status: mapStatus(status),
+    ageRating: ageRatingFor(rating),
+    tags,
+    author: author || undefined,
+    communityRating: Number.isFinite(score) ? score : undefined,
+    webURL: `${SITE_BASE}/title/${base}`,
+    medium: 'comics',
+  };
+  const mainTitle = String(hero.title || '').toLowerCase();
+  const alts = (hero.alts || []).filter((name) => name.toLowerCase() !== mainTitle).slice(0, 30);
+  if (alts.length) info.altTitles = alts;
+  return info;
+}
+
+const EXPLICIT_GENRES = ['hentai', 'smut', 'adult', 'incest'];
+const SUGGESTIVE_GENRES = ['ecchi', 'mature'];
+const MINOR_TAGS = ['loli', 'shota'];
+const SAFE_RATINGS = 'safe,suggestive';
+
+const SORT_FEEDS = [
+  { id: 'views_7d', name: 'Most viewed · 7 days', sort: 'views_7d:desc' },
+  { id: 'views_30d', name: 'Most viewed · 30 days', sort: 'views_30d:desc' },
+  { id: 'views_total', name: 'Most viewed · all time', sort: 'views_total:desc' },
+  { id: 'score', name: 'Highest rated', sort: 'score:desc' },
+  { id: 'rank', name: 'Rank', sort: 'rank:asc' },
+  { id: 'follows', name: 'Most followed', sort: 'follows_total:desc' },
+  { id: 'added', name: 'Recently added', sort: 'created_at:desc' },
+  { id: 'year', name: 'Newest year', sort: 'year:desc' },
+  { id: 'title', name: 'Title (A–Z)', sort: 'title:asc' },
+];
+const OPTION_TAGS = [
+  ['type:manga', 'Type: Manga'], ['type:manhwa', 'Type: Manhwa'], ['type:manhua', 'Type: Manhua'], ['type:other', 'Type: Other'],
+  ['status:releasing', 'Status: Releasing'], ['status:finished', 'Status: Finished'], ['status:on_hiatus', 'Status: On Hiatus'],
+  ['status:discontinued', 'Status: Discontinued'], ['status:not_yet_released', 'Status: Not Yet Released'],
+  ['language:en', 'Language: English'], ['language:fr', 'Language: French'], ['language:es', 'Language: Spanish'],
+  ['language:es-la', 'Language: Spanish (LATAM)'], ['language:pt', 'Language: Portuguese'], ['language:pt-br', 'Language: Portuguese (Br)'],
+  ['language:ja', 'Language: Japanese'],
+  ['length:1-10', 'Length: 1–10 chapters'], ['length:10-50', 'Length: 10–50 chapters'], ['length:50-100', 'Length: 50–100 chapters'], ['length:100-', 'Length: 100+ chapters'],
+];
+for (let y = new Date().getUTCFullYear(); y >= 2000; y--) OPTION_TAGS.push([`year:${y}`, `Year: ${y}`]);
+const OPTION_PARAM = { type: 'types', status: 'statuses', language: 'languages' };
+
+function splitTags(names) {
+  const genres = [];
+  const groups = {};
+  let years = null;
+  let length = null;
+  for (const name of names) {
+    const m = /^(type|status|language|year|length):(.+)$/.exec(name);
+    if (!m) {
+      genres.push(name);
+    } else if (OPTION_PARAM[m[1]]) {
+      (groups[OPTION_PARAM[m[1]]] = groups[OPTION_PARAM[m[1]]] || []).push(m[2]);
+    } else if (m[1] === 'year') {
+      const y = parseInt(m[2], 10);
+      years = years ? [Math.min(years[0], y), Math.max(years[1], y)] : [y, y];
+    } else if (!length) {
+      length = m[2].split('-');
+    }
+  }
+  const parts = Object.keys(groups).map((k) => `${k}=${encodeURIComponent(groups[k].join(','))}`);
+  if (years) parts.push(`year_from=${years[0]}`, `year_to=${years[1]}`);
+  if (length) {
+    if (length[0]) parts.push(`min_chap=${length[0]}`);
+    if (length[1]) parts.push(`max_chap=${length[1]}`);
+  }
+  return { genres, extra: parts.join('&') };
+}
+
+function genreNames(request) {
+  const list = request && Array.isArray(request.includedTags) ? request.includedTags : [];
+  const out = [];
+  for (const tag of list) {
+    const id = String(tag && typeof tag === 'object' ? (tag.id !== undefined ? tag.id : tag.label) : tag || '').trim();
+    if (id && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+function ratingForGenres(names) {
+  const lower = names.map((n) => n.toLowerCase());
+  if (lower.some((n) => EXPLICIT_GENRES.includes(n))) return 18;
+  if (lower.some((n) => SUGGESTIVE_GENRES.includes(n))) return 16;
+  return undefined;
+}
 
 class Source {
   constructor() {
-    this._sessions = new Map();
-    this._titles = new UrlMemory('titles-v1', 60);
-    this._readers = new UrlMemory('readers-v1', 500);
-    this._feeds = new UrlMemory('feeds-v1', 100);
+    this._titles = new Map();
+    this._listings = new Map();
+    this._readers = new Map();
+    this._tags = null;
     this._requests = null;
+    this._trendingShown = new Set();
   }
 
   getSourceFeeds() {
     return [
       { id: 'trending', name: 'Trending' },
       { id: 'latest', name: 'Latest Updates' },
-    ];
+    ].concat(SORT_FEEDS.map((f) => ({ id: f.id, name: f.name })));
   }
 
-  async _runPage(url, build) {
-    const common = { url, baseUrl: `${SITE_BASE}/` };
-    const early = await App.executeInWebView(
-      Object.assign({}, common, {
-        script: build(EARLY_FIRST_WAIT_MS),
-        timeoutMs: EARLY_TIMEOUT_MS,
-        runBeforePageScripts: true,
-      })
-    );
-    if (!('error' in early)) return early;
-    return App.executeInWebView(
-      Object.assign({}, common, {
-        script: build(LATE_FIRST_WAIT_MS),
-        timeoutMs: ORACLE_TIMEOUT_MS,
-        runBeforePageScripts: false,
-      })
-    );
+  async _page(url, entry, args, timeoutMs) {
+    const result = await App.executeInWebView({
+      url,
+      baseUrl: `${SITE_BASE}/`,
+      script: buildPageScript(entry, args),
+      timeoutMs,
+      runBeforePageScripts: false,
+    });
+    if (result && 'error' in result) {
+      const message = String(result.error);
+      if (message.indexOf(CHECK_MARK) !== -1) {
+        throw { message: "MangaFire: Cloudflare's check page came back instead of the site", kind: 'challenge', origin: SITE_BASE };
+      }
+      throw new Error(`MangaFire page failed: ${message}`);
+    }
+    return result && result.value;
   }
 
-  async _listing(remember, pageUrl, build, what) {
-    const saved = await this._feeds.get(remember);
-    if (saved) {
+  async _pageTwice(url, entry, args, timeoutMs) {
+    let failure;
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        return await this.requestJSON(saved);
+        return await this._page(url, entry, args, timeoutMs);
       } catch (e) {
-        this._feeds.remove(remember).catch(ignore);
+        if (e && e.kind === 'challenge') throw e;
+        failure = e;
       }
     }
-    const result = await this._runPage(pageUrl, (wait) => WATCH_JS + build(wait));
-    if ('error' in result) throw new Error(`MangaFire ${what} failed: ${result.error}`);
-    const found = result.value || {};
-    if (found.url) this._feeds.set(remember, found.url).catch(ignore);
-    return found.json;
+    throw failure;
   }
 
-  _pageOfTitles(json, page) {
-    const items = Array.isArray(json && json.items) ? json.items : [];
-    const hasNext = !!(json && json.meta && json.meta.hasNext);
+  _memo(map, key, ttl, max, make) {
+    const hit = map.get(key);
+    if (hit && Date.now() - hit.at < ttl) return hit.promise;
+    if (map.size >= max) map.delete(map.keys().next().value);
+    const entry = { at: Date.now(), promise: null };
+    entry.promise = make().then(
+      (value) => {
+        entry.at = Date.now();
+        return value;
+      },
+      (e) => {
+        if (map.get(key) === entry) map.delete(key);
+        throw e;
+      }
+    );
+    map.set(key, entry);
+    return entry.promise;
+  }
+
+  async _listing(url, page) {
+    const listed = await this._listingRaw(url, page, '__mfListing', {}, url);
+    return { results: listed.results, metadata: listed.metadata };
+  }
+
+  async _listingRaw(url, page, entry, args, key) {
+    const value = await this._memo(this._listings, key, LISTING_TTL_MS, LISTING_MAX, () =>
+      this._pageTwice(url, entry, args, LIST_TIMEOUT_MS)
+    );
+    const cards = Array.isArray(value && value.items) ? value.items : [];
+    const total = value && typeof value.total === 'number' ? value.total : null;
+    const hasNext = total !== null ? page * PAGE_SIZE < total : cards.length >= PAGE_SIZE;
     return {
-      results: items.map((item) => toPartialManga(item)),
-      metadata: hasNext ? { page: page + 1 } : undefined,
+      results: cards.map((card) => toPartialManga(card)),
+      metadata: hasNext && cards.length ? { page: page + 1 } : undefined,
+      filter: value && typeof value.filter === 'string' ? value.filter : '',
     };
   }
 
-  async getSearchResults(request, metadata) {
-    const query = (request && request.title) || '';
-    const page = (metadata && metadata.page) || 1;
-
-    if (!query && request && request.feed === 'latest') {
-      return this._latestUpdates(page);
-    }
-
-    if (!query) {
-      const json = await this.requestJSON(
-        `${SITE_BASE}/api/top-titles?type=trending&days=7&limit=30`
-      );
-      const items = Array.isArray(json && json.items) ? json.items : [];
-      return { results: items.map((item) => toPartialManga(item)) };
-    }
-
-    const find = (wait) => `
-      __mfPoll(function () { return __mfUrls('/api/titles?keyword=').length ? true : null; }, ${wait}, 'no search request observed')
-        .then(function () { return new Promise(function (r) { setTimeout(r, 120); }); })
-        .then(function () {
-          var urls = __mfUrls('/api/titles?keyword=');
-          var u = urls[urls.length - 1];
-          return __fetchJSON(u).then(function (json) { return { url: u, json: json }; });
+  async getSearchTags() {
+    if (!this._tags) {
+      this._tags = this._pageTwice(`${SITE_BASE}/browse?content_rating=${ALL_CONTENT_RATINGS}`, '__mfGenreList', {}, LIST_TIMEOUT_MS)
+        .then((value) => {
+          const tags = (value && Array.isArray(value.tags) ? value.tags : []).filter((t) => t && t.name).map((t) => ({ id: t.name, label: t.name }));
+          if (!tags.length) throw new Error('MangaFire genres failed: the filter menu was empty');
+          return tags.concat(OPTION_TAGS.map((t) => ({ id: t[0], label: t[1] })));
         })
-        .then(__reportResult, function (e) { __reportError(e.message || String(e)); });
-    `;
-    const json = await this._listing(
-      `s:${page}:${query}`,
-      `${SITE_BASE}/browse?keyword=${encodeURIComponent(query)}&sort=relevance:desc&page=${page}&content_rating=${ALL_CONTENT_RATINGS}`,
-      find,
-      'search'
-    );
-    return this._pageOfTitles(json, page);
+        .catch((e) => {
+          this._tags = null;
+          throw e;
+        });
+    }
+    return this._tags;
   }
 
-  async _latestUpdates(page) {
-    const wantPage = Math.max(1, parseInt(page, 10) || 1);
-    const find = (wait) => `
-      function __mfMatches() {
-        return __mfUrls('/api/titles?').filter(function (u) {
-          var d = decodeURIComponent(u);
-          return d.indexOf('order[chapter_updated_at]=desc') !== -1 &&
-            new RegExp('[?&]page=${wantPage}(&|$)').test(d);
-        });
-      }
-      __mfPoll(function () { return __mfMatches().length ? true : null; }, ${wait}, 'no latest updates request observed')
-        .then(function () { return new Promise(function (r) { setTimeout(r, 120); }); })
-        .then(function () {
-          var urls = __mfMatches();
-          var u = urls[urls.length - 1];
-          return __fetchJSON(u).then(function (json) { return { url: u, json: json }; });
-        })
-        .then(__reportResult, function (e) { __reportError(e.message || String(e)); });
-    `;
-    const json = await this._listing(
-      `l:${wantPage}`,
-      `${SITE_BASE}/browse?sort=chapter_updated_at:desc&page=${wantPage}&content_rating=${ALL_CONTENT_RATINGS}`,
-      find,
-      'latest updates'
+  async _filtered(query, names, page, metadata, feed) {
+    const split = splitTags(names);
+    names = split.genres;
+    const ratings = names.some((n) => MINOR_TAGS.includes(n.toLowerCase())) ? SAFE_RATINGS : ALL_CONTENT_RATINGS;
+    const feedSort = SORT_FEEDS.find((f) => f.id === feed);
+    const sort = query ? 'relevance:desc' : feedSort ? feedSort.sort : feed === 'trending' ? 'trending:desc' : 'chapter_updated_at:desc';
+    const base = `${SITE_BASE}/browse?${query ? `keyword=${encodeURIComponent(query)}&` : ''}sort=${sort}`;
+    const known = metadata && typeof metadata.filter === 'string' ? metadata.filter : '';
+    let listed;
+    if (!names.length) {
+      const url = `${base}${split.extra ? `&${split.extra}` : ''}&page=${page}&content_rating=${ratings}`;
+      const plain = await this._listingRaw(url, page, '__mfListing', {}, url);
+      return { results: plain.results, metadata: plain.metadata };
+    }
+    if (known && page > 1) {
+      const url = `${base}&${known}&page=${page}&content_rating=${ratings}`;
+      listed = await this._listingRaw(url, page, '__mfListing', {}, url);
+      listed.filter = known;
+    } else {
+      const url = `${base}${split.extra ? `&${split.extra}` : ''}&page=1&content_rating=${ratings}`;
+      listed = await this._listingRaw(url, 1, '__mfGenreSearch', { names }, `g:${url}|${names.join('|')}`);
+      if (!listed.filter) throw new Error('MangaFire genre filter failed: the page put no filter in its address');
+    }
+    const age = ratingForGenres(names);
+    const results = age === undefined ? listed.results : listed.results.map((r) => Object.assign({}, r, { ageRating: age }));
+    return { results, metadata: listed.metadata ? { page: listed.metadata.page, filter: listed.filter } : undefined };
+  }
+
+  async getSearchResults(request, metadata) {
+    const query = ((request && request.title) || '').trim();
+    const page = Math.max(1, (metadata && parseInt(metadata.page, 10)) || 1);
+
+    const names = genreNames(request);
+    if (names.length) return this._filtered(query, names, page, metadata, request && request.feed);
+
+    if (!query && request && request.feed === 'latest') {
+      return this._listing(
+        `${SITE_BASE}/browse?sort=chapter_updated_at:desc&page=${page}&content_rating=${ALL_CONTENT_RATINGS}`,
+        page
+      );
+    }
+
+    const sortFeed = !query && request && SORT_FEEDS.find((f) => f.id === request.feed);
+    if (sortFeed) {
+      return this._listing(`${SITE_BASE}/browse?sort=${sortFeed.sort}&page=${page}&content_rating=${ALL_CONTENT_RATINGS}`, page);
+    }
+
+    if (!query) return this._trending(page);
+
+    return this._listing(
+      `${SITE_BASE}/browse?keyword=${encodeURIComponent(query)}&sort=relevance:desc&page=${page}&content_rating=${ALL_CONTENT_RATINGS}`,
+      page
     );
-    return this._pageOfTitles(json, wantPage);
+  }
+
+  async _trending(page) {
+    if (page === 1) {
+      const json = await this.requestJSON(`${SITE_BASE}/api/top-titles?type=trending&days=7&limit=${TRENDING_LIMIT}`);
+      const items = Array.isArray(json && json.items) ? json.items : [];
+      const results = items.map((item) => trendingToPartialManga(item));
+      this._trendingShown = new Set(results.map((r) => r.mangaId));
+      return { results, metadata: results.length ? { page: 2 } : undefined };
+    }
+    let next = page;
+    for (let tries = 0; tries < TRENDING_SKIP_PAGES; tries++) {
+      const listed = await this._listing(
+        `${SITE_BASE}/browse?sort=trending:desc&page=${next - 1}&content_rating=${ALL_CONTENT_RATINGS}`,
+        next - 1
+      );
+      const results = listed.results.filter((r) => !this._trendingShown.has(r.mangaId));
+      results.forEach((r) => this._trendingShown.add(r.mangaId));
+      const metadata = listed.metadata ? { page: next + 1 } : undefined;
+      if (results.length || !metadata) return { results, metadata };
+      next += 1;
+    }
+    return { results: [], metadata: undefined };
+  }
+
+  _title(base, mode) {
+    const args = {
+      budgetMs: TITLE_WALK_BUDGET_MS,
+      chapters: mode === 'chapters',
+      volumes: mode === 'volumes' ? 'walk' : 'probe',
+    };
+    return this._memo(this._titles, `${base}|${mode}`, TITLE_TTL_MS, TITLE_MAX, () =>
+      this._pageTwice(`${SITE_BASE}/title/${encodeURIComponent(base)}`, '__mfTitle', args, TITLE_TIMEOUT_MS).then((value) => {
+        if (!value || !value.hero || !value.hero.title) throw new Error('MangaFire title failed: the page had no title');
+        return value;
+      })
+    );
+  }
+
+  _recent(base, mode) {
+    const hit = this._titles.get(`${base}|${mode}`);
+    return hit && Date.now() - hit.at < TITLE_TTL_MS ? hit.promise.catch(() => null) : null;
+  }
+
+  async _reuse(base, modes, usable) {
+    for (const mode of modes) {
+      const recent = this._recent(base, mode);
+      const value = recent && (await recent);
+      if (value && usable(value)) return value;
+    }
+    return null;
   }
 
   async getMangaDetails(mangaId) {
     const id = splitId(mangaId);
-    const loaded = await this._loadDetails(id.base, !id.volumes);
-    const series = loaded.json.data;
-    const info = {
-      title: id.volumes ? `${series.title} (Volumes)` : series.title,
-      image: series.poster && (series.poster.large || series.poster.medium),
-      desc: stripHtml(series.synopsisHtml),
-      status: mapStatus(series.status),
-      ageRating: ageRatingFor(series.contentRating),
-      tags: [
-        ...(series.genres || []).map((g) => g.title),
-        ...(series.themes || []).map((t) => t.title),
-        ...(series.demographics || []).map((d) => d.title),
-      ].filter(Boolean),
-      author: (series.authors || []).map((a) => a.title).join(', ') || undefined,
-      communityRating: typeof series.rating === 'number' ? series.rating : undefined,
-      webURL: `${SITE_BASE}${series.url || '/title/' + id.base}`,
-      medium: 'comics',
-    };
-    if (loaded.volumes && loaded.volumes.length) info.volumesId = id.base + VOLUMES_SUFFIX;
+    const loaded = (await this._reuse(id.base, ['chapters', 'volumes'], () => true)) || (await this._title(id.base, 'details'));
+    const info = toDetails(loaded.hero, id.base, id.volumes);
+    if (loaded.volumes && (loaded.volumes.length || !loaded.volumesComplete)) info.volumesId = id.base + VOLUMES_SUFFIX;
     return { mangaInfo: info };
-  }
-
-  async _loadDetails(base, withVolumes) {
-    let session = await this._titleSession(base);
-    const volumes = (s) =>
-      withVolumes && s.volumesUrl
-        ? this._volumeItems(base).catch((e) => {
-            console.error('MangaFire volumes list failed:', (e && e.message) || e);
-            return null;
-          })
-        : Promise.resolve(null);
-    try {
-      const [json, vols] = await Promise.all([this.requestJSON(session.detailsUrl), volumes(session)]);
-      return { json, volumes: vols };
-    } catch (e) {
-      if (!this._isReused(session)) throw e;
-      session = await this._titleSession(base, { fresh: true });
-      const [json, vols] = await Promise.all([this.requestJSON(session.detailsUrl), volumes(session)]);
-      return { json, volumes: vols };
-    }
   }
 
   async getChapters(mangaId) {
     const id = splitId(mangaId);
-    if (id.volumes) return this._volumeChapters(id.base);
-    let session = await this._titleSession(id.base);
-    let items;
-    try {
-      items = await this._loadChapterPages(session);
-    } catch (e) {
-      if (!this._isReused(session)) throw e;
-      session = await this._titleSession(id.base, { fresh: true });
-      items = await this._loadChapterPages(session);
+    if (id.volumes) {
+      const loaded =
+        (await this._reuse(id.base, ['details', 'chapters'], (v) => v.volumes && v.volumesComplete)) || (await this._title(id.base, 'volumes'));
+      if (!loaded.volumes) throw new Error('MangaFire volumes failed: the title page has no Volumes tab');
+      return loaded.volumes.map((card) => toVolumeChapter(card));
     }
-    return this._toChapterList(items);
-  }
-
-  async _loadChapterPages(session) {
-    if (!session.chapterUrls.length) {
-      throw new Error('MangaFire chapters failed: the title page made no chapter list request');
-    }
-    if (session.missing.length) {
-      throw new Error(
-        `MangaFire chapters incomplete: ${session.chapterUrls.length} of ${session.lastPage} pages were reachable`
-      );
-    }
-    const pages = await Promise.all(session.chapterUrls.map((u) => this.requestJSON(u)));
-    const lastPage = pages[0] && pages[0].meta && pages[0].meta.lastPage;
-    if (lastPage && lastPage > session.chapterUrls.length) {
-      throw new Error(`MangaFire chapter list grew to ${lastPage} pages since it was read`);
-    }
-    const items = [];
-    const seen = new Set();
-    for (const page of pages) {
-      for (const item of Array.isArray(page.items) ? page.items : []) {
-        if (seen.has(item.id)) continue;
-        seen.add(item.id);
-        items.push(item);
-      }
-    }
-    return items;
-  }
-
-  _toChapterList(items) {
-    return items.map((c) => ({
-      id: `${c.id}`,
-      chapterId: `${c.id}`,
-      name: c.name || `Chapter ${c.number}`,
-      number: c.number,
-      time: c.createdAt ? c.createdAt * 1000 : undefined,
-    }));
-  }
-
-  async _volumeItems(base) {
-    let session = await this._titleSession(base);
-    if (!session.volumesUrl) return null;
-    try {
-      return await this._fetchVolumes(session);
-    } catch (e) {
-      if (!this._isReused(session)) throw e;
-      session = await this._titleSession(base, { fresh: true });
-      return session.volumesUrl ? this._fetchVolumes(session) : null;
-    }
-  }
-
-  _fetchVolumes(session) {
-    if (!session.volumes) {
-      session.volumes = this.requestJSON(session.volumesUrl).then(
-        (json) => (Array.isArray(json && json.items) ? json.items : []).filter((v) => v.language === 'en'),
-        (e) => {
-          session.volumes = null;
-          throw e;
-        }
-      );
-    }
-    return session.volumes;
-  }
-
-  async _volumeChapters(base) {
-    const items = await this._volumeItems(base);
-    if (!items) throw new Error('MangaFire volumes failed: the title page made no volumes request');
-    return items.map(toVolumeChapter);
-  }
-
-  _titleSession(mangaId, options) {
-    const fresh = !!(options && options.fresh);
-    const hit = this._sessions.get(mangaId);
-    if (!fresh && hit && Date.now() - hit.at < SESSION_TTL_MS) return hit.promise;
-    if (this._sessions.size >= SESSION_MAX) {
-      const oldest = this._sessions.keys().next().value;
-      this._sessions.delete(oldest);
-    }
-    const entry = { at: Date.now(), promise: null };
-    entry.promise = this._openTitle(mangaId, fresh).then(
-      (session) => {
-        entry.at = Date.now();
-        return session;
-      },
-      (e) => {
-        if (this._sessions.get(mangaId) === entry) this._sessions.delete(mangaId);
-        throw e;
-      }
-    );
-    this._sessions.set(mangaId, entry);
-    return entry.promise;
-  }
-
-  async _openTitle(mangaId, fresh) {
-    if (!fresh) {
-      const saved = await this._titles.get(mangaId);
-      if (
-        saved &&
-        saved.detailsUrl &&
-        Array.isArray(saved.chapterUrls) &&
-        saved.chapterUrls.length > 0 &&
-        Date.now() - (saved.savedAt || 0) < SAVED_TITLE_MAX_AGE_MS
-      ) {
-        return {
-          detailsUrl: saved.detailsUrl,
-          chapterUrls: saved.chapterUrls,
-          lastPage: saved.lastPage || saved.chapterUrls.length,
-          missing: [],
-          hasVolumes: !!saved.hasVolumes,
-          volumesUrl: saved.volumesUrl || null,
-          at: saved.savedAt,
-        };
-      }
-    }
-    const session = await this._visitTitle(mangaId);
-    session.at = Date.now();
-    const remember =
-      session.detailsUrl &&
-      !session.missing.length &&
-      session.chapterUrls.length > 0 &&
-      session.chapterUrls.length <= MAX_SAVED_PAGE_URLS &&
-      !(session.hasVolumes && !session.volumesUrl);
-    if (remember) {
-      this._titles
-        .set(mangaId, {
-          detailsUrl: session.detailsUrl,
-          chapterUrls: session.chapterUrls,
-          lastPage: session.lastPage,
-          hasVolumes: session.hasVolumes,
-          volumesUrl: session.volumesUrl,
-          savedAt: session.at,
-        })
-        .catch(ignore);
-    }
-    return session;
-  }
-
-  _isReused(session) {
-    return Date.now() - (session.at || 0) > FRESH_SESSION_MS;
-  }
-
-  async _visitTitle(mangaId) {
-    const hid = safeId(hidOf(mangaId));
-    const script = (wait) => WATCH_JS + `
-      (function () {
-        var HID = '${hid}';
-        var DETAILS = '/api/titles/' + HID + '?';
-        var PART = '/api/titles/' + HID + '/chapters?';
-        var VOLUMES = '/api/titles/' + HID + '/volumes';
-        function pageOf(u) {
-          var m = /[?&]page=(\\d+)/.exec(u);
-          return m ? parseInt(m[1], 10) : 0;
-        }
-        function chapterUrlsByPage(finished) {
-          var byPage = {};
-          var urls = finished ? __mfDoneUrls(PART) : __mfUrls(PART);
-          for (var i = 0; i < urls.length; i++) {
-            var p = pageOf(urls[i]);
-            if (p && !byPage[p]) byPage[p] = urls[i];
-          }
-          return byPage;
-        }
-        function detailsUrl() {
-          var urls = __mfUrls(DETAILS);
-          return urls.length ? urls[0] : null;
-        }
-        function volumesUrl() {
-          var urls = __mfUrls(VOLUMES);
-          return urls.length ? urls[0] : null;
-        }
-        function pagerNumbers() {
-          var out = [];
-          var nums = document.querySelectorAll('.npager__num');
-          for (var i = 0; i < nums.length; i++) out.push({ n: parseInt(nums[i].textContent, 10), el: nums[i] });
-          return out;
-        }
-        function pagerSignature() {
-          var active = document.querySelector('.npager__num.is-active');
-          var shown = pagerNumbers().map(function (x) { return x.n; }).join(',');
-          return shown + '|' + (active ? active.textContent : '');
-        }
-        function nextWanted(lastPage) {
-          var finished = chapterUrlsByPage(true);
-          for (var p = 2; p <= lastPage; p++) if (!finished[p]) return p;
-          return 0;
-        }
-        function finish(lastPage, hasVolumes) {
-          var byPage = chapterUrlsByPage();
-          var urls = [];
-          var missing = [];
-          for (var p = 1; p <= lastPage; p++) {
-            if (byPage[p]) urls.push(byPage[p]); else missing.push(p);
-          }
-          __reportResult({
-            detailsUrl: detailsUrl(),
-            chapterUrls: urls,
-            lastPage: lastPage,
-            missing: missing,
-            hasVolumes: hasVolumes,
-            volumesUrl: volumesUrl()
-          });
-        }
-        function walk(lastPage, budget, deadline) {
-          var want = nextWanted(lastPage);
-          if (!want) return Promise.resolve();
-          if (budget <= 0 || Date.now() > deadline) return Promise.reject(new Error('the pager did not reach page ' + want));
-          return __mfPoll(function () { return pagerNumbers().length ? true : null; }, 6000, 'the pager never appeared')
-            .then(function () {
-              var shown = pagerNumbers();
-              var target = null;
-              for (var i = 0; i < shown.length; i++) if (shown[i].n === want) target = shown[i];
-              if (target) {
-                target.el.click();
-                return __mfPoll(function () { return chapterUrlsByPage(true)[want] ? true : null; }, 6000, 'no response for page ' + want)
-                  .catch(function () {});
-              }
-              var below = null;
-              var above = null;
-              for (var j = 0; j < shown.length; j++) {
-                if (shown[j].n < want && (!below || shown[j].n > below.n)) below = shown[j];
-                if (shown[j].n > want && (!above || shown[j].n < above.n)) above = shown[j];
-              }
-              var step = below || above;
-              var before = pagerSignature();
-              step.el.click();
-              return __mfPoll(function () { return pagerSignature() !== before ? true : null; }, 3000, '').catch(function () {});
-            })
-            .then(function () { return walk(lastPage, budget - 1, deadline); });
-        }
-        __mfPoll(function () { return detailsUrl() ? true : null; }, ${wait}, 'no details request observed')
-          .then(function () {
-            return __mfPoll(function () { return chapterUrlsByPage()[1] ? true : null; }, 1500, '').catch(function () {});
-          })
-          .then(function () {
-            var first = chapterUrlsByPage()[1];
-            if (!first) {
-              __reportResult({ detailsUrl: detailsUrl(), chapterUrls: [], lastPage: 0, missing: [], hasVolumes: false, volumesUrl: volumesUrl() });
-              return null;
-            }
-            return Promise.all([__fetchJSON(first), __fetchJSON(detailsUrl())]).then(function (both) {
-              var lastPage = (both[0] && both[0].meta && both[0].meta.lastPage) || 1;
-              var hasVolumes = !!(both[1] && both[1].data && both[1].data.hasVolumes);
-              var volumes = hasVolumes
-                ? __mfPoll(function () { return volumesUrl() ? true : null; }, 2000, '').catch(function () {})
-                : Promise.resolve();
-              return volumes
-                .then(function () { return walk(lastPage, lastPage * 3 + 10, Date.now() + Math.max(${WALK_MIN_MS}, lastPage * ${WALK_PER_PAGE_MS})); })
-                .then(function () { finish(lastPage, hasVolumes); }, function () { finish(lastPage, hasVolumes); });
-            });
-          })
-          .catch(function (e) { __reportError(e.message || String(e)); });
-      })();
-    `;
-    const complete = (s) => !s.missing.length && !(s.hasVolumes && !s.volumesUrl);
-    const score = (s) => s.chapterUrls.length + (s.volumesUrl ? 1 : 0);
-    let best = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const result = await this._runPage(`${SITE_BASE}/title/${encodeURIComponent(mangaId)}`, script);
-      if ('error' in result) {
-        if (best) break;
-        throw new Error('MangaFire title failed: ' + result.error);
-      }
-      const value = result.value || {};
-      const session = {
-        detailsUrl: value.detailsUrl,
-        chapterUrls: Array.isArray(value.chapterUrls) ? value.chapterUrls : [],
-        lastPage: value.lastPage || 0,
-        missing: Array.isArray(value.missing) ? value.missing : [],
-        hasVolumes: !!value.hasVolumes,
-        volumesUrl: value.volumesUrl || null,
-      };
-      if (!session.detailsUrl) throw new Error('MangaFire title failed: no details request was seen');
-      if (!best || score(session) > score(best)) best = session;
-      if (complete(best)) break;
-    }
-    return best;
+    const loaded = await this._title(id.base, 'chapters');
+    const now = Date.now();
+    const wanted = wantedLanguages();
+    const chapters = (loaded.chapters || []).map((row) => toChapter(row, now));
+    if (!wanted) return chapters;
+    const kept = chapters.filter((c) => c.language === undefined || wanted.includes(c.language));
+    return kept.length ? kept : chapters;
   }
 
   async getChapterDetails(mangaId, chapterId) {
     const id = splitId(mangaId);
-    const volume = id.volumes;
-    const key = `${volume ? 'v' : 'c'}:${chapterId}`;
-    let json = null;
-    const saved = await this._readers.get(key);
-    if (saved) {
-      try {
-        const replayed = await this.requestJSON(saved);
-        if (replayed && replayed.data && Array.isArray(replayed.data.pages)) json = replayed;
-        else this._readers.remove(key).catch(ignore);
-      } catch (e) {
-        this._readers.remove(key).catch(ignore);
-      }
-    }
-    if (!json) {
-      const api = `${volume ? '/api/volumes/' : '/api/chapters/'}${safeId(chapterId)}?`;
-      const script = (wait) => WATCH_JS + `
-        __mfPoll(function () { return __mfUrls('${api}').length ? true : null; }, ${wait}, 'no reader request observed')
-          .then(function () { return new Promise(function (r) { setTimeout(r, 100); }); })
-          .then(function () {
-            var urls = __mfUrls('${api}');
-            var u = urls[urls.length - 1];
-            return __fetchJSON(u).then(function (json) { return { url: u, json: json }; });
-          })
-          .then(__reportResult, function (e) { __reportError(e.message || String(e)); });
-      `;
-      const page = `${SITE_BASE}/title/${encodeURIComponent(id.base)}/${volume ? 'volume' : 'chapter'}/${encodeURIComponent(chapterId)}`;
-      const result = await this._runPage(page, script);
-      if ('error' in result) {
-        throw new Error(`MangaFire ${volume ? 'volume' : 'chapter'} fetch failed: ${result.error}`);
-      }
-      const found = result.value || {};
-      json = found.json;
-      if (found.url) this._readers.set(key, found.url).catch(ignore);
-    }
-
-    const data = json && json.data;
-    if (!data || !Array.isArray(data.pages)) {
-      throw new Error(`MangaFire ${volume ? 'volume' : 'chapter'} fetch failed: the reader gave no pages`);
-    }
-    const pages = data.pages.map((p) => p.url).filter(Boolean);
+    const kind = id.volumes ? 'volume' : 'chapter';
+    const safe = String(chapterId || '').replace(/[^A-Za-z0-9_-]/g, '');
+    if (!safe) throw new Error('MangaFire reader failed: no chapter id');
+    const url = `${SITE_BASE}/title/${encodeURIComponent(id.base)}/${kind}/${safe}`;
+    const value = await this._memo(this._readers, `${kind}:${safe}`, READER_TTL_MS, READER_MAX, () =>
+      this._pageTwice(url, '__mfReader', {}, READER_TIMEOUT_MS)
+    );
+    const pages = value && Array.isArray(value.pages) ? value.pages.filter(Boolean) : [];
+    if (!pages.length) throw new Error(`MangaFire ${kind} failed: the reader gave no pages`);
     return {
       id: chapterId,
       mangaId,
@@ -732,20 +1086,10 @@ class Source {
     };
   }
 
-  async requestJSON(url, options) {
-    const method = (options && options.method) || 'GET';
-    const body = options && options.body;
+  async requestJSON(url) {
     if (!this._requests) this._requests = App.createRequestManager({});
-    const manager = this._requests;
-    const request = App.createRequest({
-      url,
-      method,
-      headers: body
-        ? { Accept: 'application/json', 'Content-Type': 'application/json' }
-        : { Accept: 'application/json' },
-      body,
-    });
-    const response = await manager.schedule(request);
+    const request = App.createRequest({ url, method: 'GET', headers: { Accept: 'application/json' } });
+    const response = await this._requests.schedule(request);
     if (response.status < 200 || response.status >= 300) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -754,3 +1098,216 @@ class Source {
 }
 
 module.exports = { Source };
+
+(() => {
+  const RULES = [
+    {
+      match: (u) => /\.mfcdn\.nl\/images\/poster\/.*@300\.webp/.test(u),
+      high: (u) => u.replace(/@300\.webp/, '.webp'),
+    },
+  ];
+  const hostOf = (u) => (/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1];
+  const made = new Set();
+  const swap = (url, level, kind) => {
+    if (typeof url !== 'string' || made.has(level + url)) return url;
+    let out = url;
+    for (const rule of RULES) {
+      if (rule[level] && (!rule.hosts || rule.hosts.includes(hostOf(out))) && rule.match(out)) out = rule[level](out, kind);
+    }
+    if (out !== url) made.add(level + out);
+    return out;
+  };
+  const resize = (item, level) => {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    if (copy.image) copy.image = swap(copy.image, level, 'image');
+    if (copy.backdrop) copy.backdrop = swap(copy.backdrop, level, 'backdrop');
+    return copy;
+  };
+  const wrap = (name, apply) => {
+    const original = Source.prototype[name];
+    Source.prototype[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      const level = App.getSourceSetting('coverQuality');
+      return result && (level === 'low' || level === 'high') ? apply(result, level) : result;
+    };
+  };
+  wrap('getSearchResults', (result, level) =>
+    Array.isArray(result.results) ? Object.assign({}, result, { results: result.results.map((item) => resize(item, level)) }) : result);
+  wrap('getMangaDetails', (result, level) =>
+    result.mangaInfo ? Object.assign({}, result, { mangaInfo: resize(result.mangaInfo, level) }) : result);
+})();
+
+;(function () {
+  var Source = module.exports && module.exports.Source;
+  if (typeof Source !== 'function') return;
+
+  var FLAGS = {"check":false,"explicit":false};
+  var REFUSAL = 'This title is blocked by the content filter.';
+
+  var ALWAYS = /lolicon|lolikon|rorikon|shotacon|shotakon|toddlercon|toddlerkon|jailbait|child porn|pornografia infantil|boku no pico|kodomo no jikan|ロリコン|ショタコン|лоликон|шотакон|сётакон|萝莉控|蘿莉控|正太控|롤리콘|쇼타콘|لوليكون|شوتاكون/;
+  var SPLIT = /\b(?:loli|shota|toddler) con\b/;
+  var CHARACTER = /\blolis?\b|\bshotas?\b|ロリ|ショタ|萝莉|蘿莉|正太|로리|쇼타|лоли|шота|لولي|شوتا/;
+  var NAMED = /\b(?:lolis?|lolita|shotas?)\b/;
+  var PUPIL = /school ?girls?\b|school ?boys?\b|elementary school|middle school|junior high|high ?school (?:girl|boy|student)|primary school|colegial[a-z]*|escuela (?:primaria|secundaria)|de primaria|estudiantes? de (?:secundaria|preparatoria)|\bni[ñn][ao]s?\b|\bni[ñn]it[ao]s?\b|shou?gakusei|chuu?gakusei|\bj[kcs]\b|女子[小中高]|[小中]学生|초등학생|중학생|여고생/;
+  var SHOWS = /\bben ?10\b|loud house|casa ruidosa|casa loud|gravity falls|phineas (?:and|y) ferb|powerpuff|chicas superpoderosas|dexter'?s lab|laboratorio de dexter|odd ?parents|padrinos magicos|steven universe|adventure time|hora de aventuras?|teen titans|jovenes titanes|kim possible|danny phantom|jimmy neutron|american dragon|amazing world of gumball|mundo de gumball|\brugrats\b|dora the explorer|dora la exploradora|lilo (?:and|y|&) stitch|the incredibles|los increibles|turning red|total drama|isla del drama|owl house|\bamphibia\b|star vs\.? (?:the )?(?:forces|las fuerzas)|miraculous|my hero academia|boku no hero|\bnaruto\b|pokemon|\bdigimon\b|doraemon|crayon shin|yotsuba|made in abyss|spy ?x ?family|ro ?kyu ?bu/;
+  var BARE = new Set(['loli', 'lolis', 'lolita', 'shota', 'shotas', 'ロリ', 'ショタ', '萝莉', '蘿莉', '正太', '로리', '쇼타', 'лоли', 'шота', 'لولي', 'شوتا', 'underage', 'preteen', 'pre teen', 'pedophilia', 'paedophilia', 'pedofilia', 'child abuse', 'cub']);
+  var EXPLICIT = new Set(['adult', 'adults', 'adulto', 'adultos', 'adulte', 'adultes', 'hentai', 'smut', 'erotic', 'erotica', 'erotico', 'erotique', 'erotik', 'pornographic', 'pornografico', 'pornografia', 'porn', 'porno', 'nsfw', '18+', '+18', '19+', '+19', 'r18', 'r 18', 'explicit', 'explicit sex', 'sexual content', 'sexual violence', 'uncensored', 'sin censura', 'dewasa', 'yetiskin', 'ผู้ใหญ่', '成人', 'エロ', '色情', '성인', 'بالغين', 'للبالغين']);
+
+  var refused = new Set();
+  var cleared = new Set();
+  var pending = new Map();
+
+  function fold(value) {
+    var text = String(value === undefined || value === null ? '' : value).toLowerCase();
+    if (text.normalize) text = text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC');
+    return text.replace(/[_\-‐-―]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function words(value, out) {
+    if (value === undefined || value === null) return out;
+    if (Array.isArray(value)) {
+      value.forEach(function (one) {
+        words(one, out);
+      });
+    } else if (typeof value === 'object') {
+      words(value.label || value.name || value.title || value.id, out);
+      if (value.tags) words(value.tags, out);
+    } else {
+      out.push(fold(value));
+    }
+    return out;
+  }
+
+  function banned(word) {
+    return ALWAYS.test(word) || SPLIT.test(word) || CHARACTER.test(word) || BARE.has(word) || (FLAGS.explicit && (SHOWS.test(word) || PUPIL.test(word)));
+  }
+
+  function blocks(item) {
+    if (!item || typeof item !== 'object') return false;
+    var names = words([item.title, item.titles, item.altTitles], []);
+    var tags = words([item.tags, item.genres], []);
+    var explicit = FLAGS.explicit || Number(item.ageRating) >= 18 || tags.some(function (tag) {
+      return EXPLICIT.has(tag);
+    });
+    if (names.some(function (name) { return ALWAYS.test(name) || (explicit && NAMED.test(name)); })) return true;
+    if (FLAGS.explicit && names.concat(tags).some(function (word) { return SHOWS.test(word) || PUPIL.test(word); })) return true;
+    return tags.some(function (tag) {
+      if (ALWAYS.test(tag) || SPLIT.test(tag)) return true;
+      if (BARE.has(tag)) return explicit;
+      return CHARACTER.test(tag);
+    });
+  }
+
+  function keep(list) {
+    return list.filter(function (item) {
+      if (!item) return true;
+      var id = String(item.mangaId);
+      if (refused.has(id)) return false;
+      if (!blocks(item)) return true;
+      refused.add(id);
+      return false;
+    });
+  }
+
+  function refusedQuery(request) {
+    if (!request) return false;
+    var query = fold(request.title);
+    if (ALWAYS.test(query) || (FLAGS.explicit && (NAMED.test(query) || SHOWS.test(query) || PUPIL.test(query)))) return true;
+    return words(request.includedTags, []).some(banned);
+  }
+
+  function prune(list) {
+    if (!Array.isArray(list)) return list;
+    var out = [];
+    list.forEach(function (entry) {
+      if (entry && Array.isArray(entry.tags)) {
+        out.push(Object.assign({}, entry, { tags: prune(entry.tags) }));
+        return;
+      }
+      var said = words(entry, []);
+      if (entry && typeof entry === 'object') said.push(fold(entry.id));
+      if (!said.some(banned)) out.push(entry);
+    });
+    return out;
+  }
+
+  var proto = Source.prototype;
+  function wrap(name, make) {
+    var inner = proto[name];
+    if (typeof inner === 'function') proto[name] = make(inner);
+  }
+
+  wrap('getSearchResults', function (inner) {
+    return async function (request) {
+      if (refusedQuery(request)) return { results: [] };
+      var out = await inner.apply(this, arguments);
+      var list = Array.isArray(out) ? out : out && out.results;
+      if (!Array.isArray(list)) return out;
+      var kept = keep(list);
+      if (kept.length === list.length) return out;
+      return Array.isArray(out) ? kept : Object.assign({}, out, { results: kept });
+    };
+  });
+
+  wrap('getMangaDetails', function (inner) {
+    return function (mangaId) {
+      var self = this;
+      var args = arguments;
+      var id = String(mangaId);
+      var work = (async function () {
+        if (refused.has(id)) throw new Error(REFUSAL);
+        var out = await inner.apply(self, args);
+        var info = out && (out.mangaInfo || out);
+        if (blocks(info)) {
+          refused.add(id);
+          throw new Error(REFUSAL);
+        }
+        cleared.add(id);
+        if (info && Array.isArray(info.related)) info.related = keep(info.related);
+        return out;
+      })();
+      pending.set(id, work);
+      var done = function () {
+        if (pending.get(id) === work) pending.delete(id);
+      };
+      work.then(done, done);
+      return work;
+    };
+  });
+
+  async function allow(self, id) {
+    if (refused.has(id)) throw new Error(REFUSAL);
+    if (!FLAGS.check || cleared.has(id) || typeof self.getMangaDetails !== 'function') return;
+    try {
+      await (pending.get(id) || self.getMangaDetails(id));
+    } catch (error) {
+      if (refused.has(id) || FLAGS.explicit) throw error;
+    }
+  }
+
+  ['getChapters', 'getChapterDetails', 'getVideos', 'getChapterDates', 'getPageData'].forEach(function (name) {
+    wrap(name, function (inner) {
+      return async function (mangaId) {
+        await allow(this, String(mangaId));
+        return inner.apply(this, arguments);
+      };
+    });
+  });
+
+  wrap('getSearchTags', function (inner) {
+    return async function () {
+      return prune(await inner.apply(this, arguments));
+    };
+  });
+
+  wrap('getSourceFeeds', function (inner) {
+    return function () {
+      var feeds = inner.apply(this, arguments);
+      if (!Array.isArray(feeds)) return feeds;
+      return feeds.filter(function (feed) {
+        return !feed || !(banned(fold(feed.name)) || banned(fold(feed.id)));
+      });
+    };
+  });
+})();
