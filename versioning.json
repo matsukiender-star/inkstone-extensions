@@ -3289,13 +3289,13 @@
     {
       "id": "manhwashot",
       "name": "ManhwaShot",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "medium": "comics",
-      "website": "https://manhwashot.lat",
+      "website": "https://manhwashox.org",
       "iconUrl": "https://inkstone.web.app/manhwashot/icon.png",
       "hosts": [
-        "manhwashot.lat",
-        "*.manhwashot.lat"
+        "manhwashox.org",
+        "*.manhwashox.org"
       ],
       "description": "Manga・Manhwa・Manhua\n\nCatalog・10,000+\n\nRestrictions:\n・Locked Chapters",
       "capabilities": [
