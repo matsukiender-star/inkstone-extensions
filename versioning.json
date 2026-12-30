@@ -917,7 +917,7 @@
     {
       "id": "kumanga",
       "name": "KuManga",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "medium": "comics",
       "website": "https://www.kumanga.com",
       "iconUrl": "https://inkstone.web.app/kumanga/icon.png",
@@ -937,7 +937,7 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "9bf996b7db7019b3af9b2d3a72593ab53cb3748edc62356308b64519bc6c760a",
+      "sha256": "a4e560fd8472951912f20af848aeeb917298f852a91f276cf150363e886e92e3",
       "category": "general"
     },
     {
@@ -2798,7 +2798,7 @@
     {
       "id": "ikigaimangas",
       "name": "Ikigai Mangas",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "medium": "comics",
       "website": "https://ikigaimangas.com",
       "iconUrl": "https://inkstone.web.app/ikigaimangas/icon.png",
@@ -2815,7 +2815,7 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "02a1d55653465f0d089f43268bb91b83e0a96bc34b1354ec3d796e4d10c8c31a",
+      "sha256": "cae9a0fe737e0fc01e4aabcdef5177e91266f0a303902eed157bb3bb1c3b31bd",
       "imageHeaders": {
         "Sec-Fetch-Dest": "image",
         "Sec-Fetch-Mode": "no-cors",
@@ -4472,7 +4472,7 @@
     {
       "id": "topcomicporno",
       "name": "TopComicPorno",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "medium": "comics",
       "website": "https://topcomicporno.com",
       "iconUrl": "https://inkstone.web.app/topcomicporno/icon.png",
@@ -4492,7 +4492,7 @@
       "contentRating": "adult",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "e06e210ff4bddb16a80191562a5f9d5220238220e7487c8a0901922494f276f5",
+      "sha256": "6b87ae4cf42b9df9a1cf20e18d82620f94dacc29651b23a94d80493c12d701b6",
       "settingsSchema": [
         {
           "type": "select",
