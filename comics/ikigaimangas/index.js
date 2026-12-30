@@ -95,7 +95,7 @@ class Source {
     const response = await this.send({
       url: `${site}/?qfunc=${qfunc}`,
       method: 'POST',
-      headers: { 'X-QRL': qfunc, 'Content-Type': 'application/qwik-json', Accept: 'application/json' },
+      headers: { Origin: site, 'X-QRL': qfunc, 'Content-Type': 'application/qwik-json', Accept: 'application/json' },
       body: JSON.stringify({ _entry: '1', _objs: [`\u0002_#s_${qfunc}`, ['0']] }),
     }).catch(() => null);
     try {
@@ -224,21 +224,21 @@ class Source {
       return { results };
     }
     const genres = chosen.map((id) => `&generos[]=${id}`).join('');
-    const url = feed === 'latest' ? `${site}/?pagina=${page}` : `${site}/series/?tipos[]=comic${genres}&pagina=${page}`;
+    const url = feed === 'latest' ? `${site}/nuevos-capitulos/?pagina=${page}` : `${site}/series/?tipos[]=comic${genres}&pagina=${page}`;
     const [html, mature] = await Promise.all([this.get(url), this.matureFlags()]);
     const $ = cheerio.load(html);
-    const cards = feed === 'latest' ? $('section[aria-labelledby="chapters-heading"] ul.grid a.card, section[aria-labelledby="new-chapters-heading"] > ul.grid a.card') : $('section[aria-labelledby="archive-heading"] > ul.grid a.card, section ul.grid a.card');
+    const cards = $(feed === 'latest' ? 'section[aria-labelledby="chapters-heading"], section[aria-labelledby="new-chapters-heading"]' : 'section[aria-labelledby="archive-heading"]').find('a[href*="/series/"]:has(img)');
     const titles = cards
       .map((i, el) => {
         const mangaId = slugOf($(el).attr('href'));
-        const title = ($(el).find('.card-body .card-title').first().text() || $(el).find('h3').first().text()).trim();
+        const title = ($(el).find('.card-body .card-title').first().text() || $(el).find('h3').first().text() || $(el).find('img').attr('alt') || '').trim();
         const badges = $(el).find('li.badge').map((j, badge) => $(badge).text().trim()).get();
         return mangaId && { mangaId, title, image: $(el).find('img').attr('src'), headers: IMAGE_HEADERS, ageRating: cardAge(mature, mangaId, badges), medium: 'comics' };
       })
       .get()
       .filter(Boolean);
     const results = Array.from(new Map(titles.map((title) => [title.mangaId, title])).values());
-    const next = $('nav[aria-label="pagination"] > a:last-child').not('[class*="btn-disabled"]').length;
+    const next = $('nav[aria-label="pagination"] a, nav[aria-label="Paginación"] a').filter((i, el) => Number((/[?&]pagina=(\d+)/.exec($(el).attr('href') || '') || [])[1]) > page).length;
     return { results, metadata: results.length && next ? { page: page + 1 } : undefined };
   }
 
@@ -246,15 +246,15 @@ class Source {
     const site = await this.origin();
     const $ = cheerio.load(await this.get(`${site}/series/${encodeURIComponent(mangaId)}/`));
     const main = $('main').first();
-    const tags = main.find('.card-body > ul > li > a[href*="?generos"]').map((i, el) => $(el).text().trim()).get();
+    const tags = main.find('.card-body > ul > li > a[href*="?generos"], h1 ~ ul a[href*="?generos"]').map((i, el) => $(el).text().trim()).get();
     return {
       mangaInfo: {
-        title: main.find('.card-body .card-title').first().text().trim() || mangaId,
-        image: main.find('article.card figure > img').attr('src'),
+        title: main.find('h1, .card-body .card-title').first().text().trim() || mangaId,
+        image: main.find('article.card figure > img, img[alt^="Portada de"]').first().attr('src'),
         headers: IMAGE_HEADERS,
         ageRating: ageOfTags(tags),
-        desc: main.find('.card-body > p').first().text().trim(),
-        status: STATUS[main.find('figure > ul a[href*="?estados"]').first().text().trim().toLowerCase()] || 'UNKNOWN',
+        desc: main.find('.card-body > p').first().text().trim() || ($('meta[name="description"]').attr('content') || '').trim(),
+        status: STATUS[main.find('a[href*="?estados"]').first().text().trim().toLowerCase()] || 'UNKNOWN',
         tags,
         webURL: `${site}/series/${mangaId}/`,
         medium: 'comics',
@@ -266,12 +266,12 @@ class Source {
     const site = await this.origin();
     const url = `${site}/series/${encodeURIComponent(mangaId)}/`;
     const first = cheerio.load(await this.get(url));
-    const last = Math.max(1, ...first('nav[aria-label="pagination"] > a[q\\:key^="page-"]').map((i, el) => parseInt((first(el).attr('q:key') || '').split('-')[1], 10) || 1).get());
+    const last = Math.max(1, ...first('nav[aria-label="pagination"] a, nav[aria-label="Paginación"] a').map((i, el) => parseInt((/[?&]pagina=(\d+)/.exec(first(el).attr('href') || '') || [])[1], 10) || 1).get());
     const pages = [first].concat(await Promise.all(Array.from({ length: last - 1 }, (_, i) => this.get(`${url}?pagina=${i + 2}`).then((html) => cheerio.load(html)))));
-    const chapters = pages.flatMap(($) => $('section.card > ul.grid a.card')
+    const chapters = pages.flatMap(($) => $('section.card > ul.grid a.card, section ul.grid > li > a[href*="/capitulo/"]')
       .map((i, el) => {
         const id = ($(el).attr('href') || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\/+|\/+$/g, '').replace(/\//g, '~');
-        const name = $(el).find('.card-body .card-title').first().text().trim();
+        const name = $(el).find('.card-body .card-title, h3').first().text().trim();
         const number = parseFloat((/([\d.]+)/.exec(name) || [])[1]);
         const time = Date.parse(($(el).find('time').attr('datetime') || '').replace(/\s*\(.*\)$/, ''));
         return id && { id, chapterId: id, name, number: Number.isNaN(number) ? undefined : number, time: Number.isNaN(time) ? undefined : time };
@@ -283,6 +283,8 @@ class Source {
   async getChapterDetails(mangaId, chapterId) {
     const site = await this.origin();
     const $ = cheerio.load(await this.get(`${site}/${chapterId.split('~').map(encodeURIComponent).join('/')}/`));
+    // The site gives the first pages only and keeps the rest for its own reader, so a chapter cut short is never passed as whole.
+    if ($('section[aria-label="Resto del capítulo"]').length) throw new Error('Ikigai Mangas only gives the first pages of this chapter outside its website. Open it on the web to read it.');
     const pages = $('img[alt^="Página"]').map((i, el) => encodeURI($(el).attr('src') || '')).get().filter((src) => /^https?:\/\//.test(src) && !/banner/i.test(src));
     return { id: chapterId, mangaId, pages, headers: IMAGE_HEADERS };
   }
