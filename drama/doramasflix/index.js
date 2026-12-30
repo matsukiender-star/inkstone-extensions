@@ -349,7 +349,7 @@ class Source {
       last = reply;
       this.actions = null;
     }
-    throw new Error(`DoramasFlix: the site did not answer its links call${/^</.test(String(last || '')) ? ' (it sent a page)' : ''}`);
+    throw new Error(`DoramasFlix: the site did not answer its links call${String(last || '').startsWith('<') ? ' (it sent a page)' : ''}`);
   }
 
   async actionIds(lookupPage) {

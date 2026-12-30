@@ -31,9 +31,15 @@ function foldForSearch(text) {
   return out;
 }
 
+// The site gives its covers as paths of its own address since December 2026.
+function coverUrl(cover) {
+  const url = String(cover || '');
+  return url.charAt(0) === '/' && url.charAt(1) !== '/' ? SITE_BASE + url : url;
+}
+
 function toPartialManga(item) {
   if (!item || !item.slug || !item.name) return null;
-  const image = item.cover || '';
+  const image = coverUrl(item.cover);
   if (!image) return null;
 
   const statusRaw = typeof item.status === 'string' ? item.status : (item.status && item.status.name) || '';
@@ -178,7 +184,7 @@ class Source {
         return {
           mangaInfo: {
             title: cleanText(listed.name) || mangaId,
-            image: listed.cover || '',
+            image: coverUrl(listed.cover),
             desc: '',
             status: 'unknown',
             tags: [],
@@ -202,7 +208,7 @@ class Source {
     return {
       mangaInfo: {
         title: cleanText(data.name) || mangaId,
-        image: data.cover || '',
+        image: coverUrl(data.cover),
         desc: (data.summary || '').trim(),
         status: mapStatus(statusRaw),
         tags,

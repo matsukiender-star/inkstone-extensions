@@ -26,7 +26,7 @@
     {
       "id": "olympusscans",
       "name": "Olympus Scanlation",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "medium": "comics",
       "website": "https://olympusbiblioteca.com",
       "iconUrl": "https://inkstone.web.app/olympusscans/icon.png",
@@ -1906,7 +1906,7 @@
     {
       "id": "doramasflix",
       "name": "DoramasFlix",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "medium": "anime",
       "website": "https://doramasflix.in",
       "iconUrl": "https://inkstone.web.app/doramasflix/icon.png",
