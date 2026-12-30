@@ -41,7 +41,7 @@
       ],
       "language": "es",
       "contentRating": "adult",
-      "sha256": "11f34884be9f9e5e3c7162e61439c9437c2bcc438406cb9ca48773483e3b0ff4",
+      "sha256": "b844f26657e31105e8ef8e278fc4bef2b5f784c7a01431859e0f9a60a9b26e82",
       "hosts": [
         "olympusxyz.com"
       ],
@@ -1923,7 +1923,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "b85b3d63ead65e782f7d6de96f3625a3ae909f2841860e563d59befc1ec9578c",
+      "sha256": "46068aa788280f3ce998698d67e2407026d642f64abd9d794467319bdc6042d0",
       "settingsSchema": [
         {
           "type": "select",
@@ -3310,7 +3310,7 @@
       "contentRating": "mature",
       "author": "matsukiender-star",
       "authorUrl": "https://github.com/matsukiender-star",
-      "sha256": "d400ba06c118fc57606098ea356c5ba94f2541d08cbf0123a7f605395db0f0ec",
+      "sha256": "87ac1045d38a6c81c950f0a191e5d3cdd586b3c8f4de19ed183a8648124d26ed",
       "settingsSchema": [
         {
           "type": "select",
