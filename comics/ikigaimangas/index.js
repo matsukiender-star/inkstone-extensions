@@ -1,5 +1,5 @@
 const LANDING = 'https://ikigaimangas.com';
-const FALLBACK = 'https://visorikigai.gettocaboca.com';
+const FALLBACK = 'https://visualikigai.cmpunjabrashancard.pk';
 const IMAGE_CDN = 'https://image2.ikigaimangas.cloud';
 const BROWSER = {
   'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
@@ -78,7 +78,10 @@ class Source {
           const landing = await this.get(LANDING);
           const script = (/on:click="(q-[\w-]+\.js)#[^"]*"[^>]*>\s*Ir al sitio/.exec(landing) || [])[1];
           const target = (/i\("(https:\/\/[^"]+)"\)/.exec(await this.get(`${LANDING}/build/${script}`)) || [])[1];
-          const canonical = (/<link rel="canonical" href="(https:\/\/[^/"]+)/.exec(await this.get(target)) || [])[1];
+          const targetHtml = await this.get(target);
+          const $target = cheerio.load(targetHtml);
+          const rawCanonical = $target('link[rel="canonical"]').attr('href') || $target('meta[property="og:url"]').attr('content') || '';
+          const canonical = (/^(https:\/\/[^/"]+)/.exec(rawCanonical) || [])[1];
           return canonical || FALLBACK;
         } catch (e) {
           return FALLBACK;
@@ -224,7 +227,7 @@ class Source {
     const url = feed === 'latest' ? `${site}/?pagina=${page}` : `${site}/series/?tipos[]=comic${genres}&pagina=${page}`;
     const [html, mature] = await Promise.all([this.get(url), this.matureFlags()]);
     const $ = cheerio.load(html);
-    const cards = feed === 'latest' ? $('section[aria-labelledby="new-chapters-heading"] > ul.grid').last().find('a.card') : $('section[aria-labelledby="archive-heading"] > ul.grid a.card');
+    const cards = feed === 'latest' ? $('section[aria-labelledby="chapters-heading"] ul.grid a.card, section[aria-labelledby="new-chapters-heading"] > ul.grid a.card') : $('section[aria-labelledby="archive-heading"] > ul.grid a.card, section ul.grid a.card');
     const titles = cards
       .map((i, el) => {
         const mangaId = slugOf($(el).attr('href'));
